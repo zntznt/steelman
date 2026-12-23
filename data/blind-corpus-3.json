@@ -1,0 +1,1537 @@
+{
+ "version": "1.0.0",
+ "authored_blind": true,
+ "note": "160 fair and 146 flawed everyday arguments, written without reading any repo data except fallacy names. For measuring suggestions only. Do not mine it for cues.",
+ "cases": [
+  {
+   "id": "s001",
+   "label": "VALID",
+   "argument": "The boiler guy found a crack in the heat exchanger and showed me the photo. A new exchanger is $1,400. The unit's 19 years old and he's been out three times since last winter. I'd rather put that money toward a replacement. Can we get two or three quotes this week?"
+  },
+  {
+   "id": "s002",
+   "label": "VALID",
+   "argument": "Please don't lend Kev the van again. He's had it twice and both times it came back with an empty tank and a parking fine he didn't tell us about."
+  },
+  {
+   "id": "s003",
+   "label": "VALID",
+   "argument": "Thanks for the offer, but no ibuprofen for me. I'm on a blood thinner. My cardiologist, my GP and the pharmacist all told me the two together raise the risk of bleeding. I'll stick with paracetamol for the headache."
+  },
+  {
+   "id": "s004",
+   "label": "VALID",
+   "argument": "I ran the numbers on the Alder Street flat. Rent is $200 less. The commute, though, adds about $260 a month in train fares, plus an extra forty minutes a day. Unless we really love the place, we'd be worse off moving there."
+  },
+  {
+   "id": "s005",
+   "label": "VALID",
+   "argument": "The trial had 12,000 people and was randomized. Two other teams have since got similar results. That's decent evidence the vaccine cuts hospital stays. We still don't know how long the protection lasts, so I'd expect the advice on boosters to change."
+  },
+  {
+   "id": "s006",
+   "label": "VALID",
+   "argument": "Councillor Reyes voted against the library budget three years running, and the minutes are online. If libraries matter to you, that record is worth weighing before Tuesday."
+  },
+  {
+   "id": "s007",
+   "label": "VALID",
+   "argument": "We can't tell from one bad quarter whether the new pricing failed. Let's look again after the spring numbers come in."
+  },
+  {
+   "id": "s008",
+   "label": "VALID",
+   "argument": "Bring a jacket, because the forecast says 40F by sundown and the stadium is open on the river side."
+  },
+  {
+   "id": "s009",
+   "label": "VALID",
+   "argument": "I counted the tins this morning and we have four but the recipe needs six, so can you grab two more on the way home?"
+  },
+  {
+   "id": "s010",
+   "label": "VALID",
+   "argument": "The bridge inspection found corrosion in 3 of its 8 main cables, and the engineers who wrote the report recommend a weight limit. Restricting heavy trucks until repairs are done seems prudent."
+  },
+  {
+   "id": "s011",
+   "label": "VALID",
+   "argument": "Four of us took this tent out for a week. It's roomy, it goes up in ten minutes, and it was great on the dry nights. On both rainy nights water came through the seams. I wouldn't take it anywhere wet without sealing it first. Three stars."
+  },
+  {
+   "id": "s012",
+   "label": "VALID",
+   "argument": "Your son has missed eleven of the last twenty homework assignments, and his quiz scores dropped over the same weeks. I'd like to meet and find out what's going on."
+  },
+  {
+   "id": "s013",
+   "label": "VALID",
+   "argument": "The flight lands at 5:10 and the last ferry leaves at 5:45 from across town. Even with no delays that's too tight, so let's book a room near the airport."
+  },
+  {
+   "id": "s014",
+   "label": "VALID",
+   "argument": "Since the contract says either party may cancel with 30 days' written notice, and we sent ours on March 1, we shouldn't owe anything for May."
+  },
+  {
+   "id": "s015",
+   "label": "VALID",
+   "argument": "I know the whole street uses that contractor, and that's partly why I called him, but what settled it was seeing three finished kitchens and phoning the owners."
+  },
+  {
+   "id": "s016",
+   "label": "VALID",
+   "argument": "Dad's fallen twice in the shower since October. The second time he was on the floor for twenty minutes before I got there. A grab bar costs forty bucks and takes an hour to put in. It won't prevent every fall, but it'll give him something to hold. Let's just do it this weekend."
+  },
+  {
+   "id": "s017",
+   "label": "VALID",
+   "argument": "Update on the crashes. All six laptops that went down were running the 4.2 driver. We rolled two of them back on Monday and neither has crashed since. It's early days, but the driver looks like the likely culprit. I'd like to roll back the other four and keep watching."
+  },
+  {
+   "id": "s018",
+   "label": "VALID",
+   "argument": "Smoking rates fell in the decades after advertising limits, higher taxes and indoor bans came in. It's hard to split the credit among them, but the package as a whole probably helped."
+  },
+  {
+   "id": "s019",
+   "label": "VALID",
+   "argument": "Our oven runs about 25 degrees hot on two different thermometers, which would explain why the last few cakes had burnt edges and raw middles."
+  },
+  {
+   "id": "s020",
+   "label": "VALID",
+   "argument": "You asked for the claim to be backed up, which is fair. I'm the one saying the invoice was paid, so here's the bank confirmation and the date."
+  },
+  {
+   "id": "s021",
+   "label": "VALID",
+   "argument": "The landlord has to give 24 hours' notice before entering under our state's law, and he came in Thursday with none. I think we're entitled to complain in writing."
+  },
+  {
+   "id": "s022",
+   "label": "VALID",
+   "argument": "It's tradition in our family to eat at Nana's on Christmas Eve, and everyone still enjoys it. Unless someone has a clash this year, I vote we keep doing it."
+  },
+  {
+   "id": "s023",
+   "label": "VALID",
+   "argument": "Maya leads the team in assists and rarely turns the ball over, so she'd be a sensible pick for point guard on Saturday."
+  },
+  {
+   "id": "s024",
+   "label": "VALID",
+   "argument": "I tried the shampoo for six weeks and my scalp still itches. Could be it needs longer, could be it doesn't suit me, but I'm not paying $38 for a second bottle to find out."
+  },
+  {
+   "id": "s025",
+   "label": "VALID",
+   "argument": "Only 140 of the 2,300 parents answered the survey, and the link went out in the PTA newsletter. We should be careful about saying what \"parents want\" based on this."
+  },
+  {
+   "id": "s026",
+   "label": "VALID",
+   "argument": "The mushrooms you picked look like the edible kind, but the poisonous lookalike grows here too and neither of us can tell them apart. Please don't cook them."
+  },
+  {
+   "id": "s027",
+   "label": "VALID",
+   "argument": "I liked her a lot in the interview. Two of the five references, though, said she often missed deadlines. This job is mostly deadlines. I'd want to ask her about it before making an offer."
+  },
+  {
+   "id": "s028",
+   "label": "VALID",
+   "argument": "Water usage doubled in August even though we were away for half of it, which suggests a leak, so I've booked a plumber to check the line to the garden."
+  },
+  {
+   "id": "s029",
+   "label": "VALID",
+   "argument": "If we don't renew the domain by Friday it lapses, and the site goes down. Finance says approval takes two days, which means the request has to go in by Wednesday morning."
+  },
+  {
+   "id": "s030",
+   "label": "VALID",
+   "argument": "We've been round and round on this. A used Corolla with 60k miles costs about the same as the new scooter plus gear. We have a baby coming in June, and you can't put a car seat on a scooter. The car makes more sense for us right now."
+  },
+  {
+   "id": "s031",
+   "label": "VALID",
+   "argument": "The city's own traffic count shows 9,000 cars a day on Mill Road and four pedestrian injuries in two years at that corner. That's a reasonable case for a crossing light."
+  },
+  {
+   "id": "s032",
+   "label": "VALID",
+   "argument": "I felt sick after the oysters, and so did the three other people who ate them. The two who had soup were fine. My money's on the oysters, and I've told the restaurant."
+  },
+  {
+   "id": "s033",
+   "label": "VALID",
+   "argument": "This review praises the blender and it was written by the company's own marketing manager. It may still be right, but I'd look for some independent tests as well."
+  },
+  {
+   "id": "s034",
+   "label": "VALID",
+   "argument": "It has to be the 9am or the 2pm since those are the only two slots the clinic has left this month, and as you work mornings I'd take the 2pm."
+  },
+  {
+   "id": "s035",
+   "label": "VALID",
+   "argument": "Grandma's recipe says a cup of sugar, but we've made it with two thirds and nobody noticed, so I'll use less this time too."
+  },
+  {
+   "id": "s036",
+   "label": "VALID",
+   "argument": "The dog has been limping since Sunday. We rested him for three days like the website said. Now he won't put any weight on that leg and he yelps when I touch it. Waiting it out isn't working. I'm calling the vet."
+  },
+  {
+   "id": "s037",
+   "label": "VALID",
+   "argument": "Unemployment in the county fell from 6.1 to 5.4 percent last year, but it fell by about the same amount statewide, so I wouldn't give the mayor much of the credit."
+  },
+  {
+   "id": "s038",
+   "label": "VALID",
+   "argument": "Nobody has shown any sign that the tap water is unsafe, and the utility tests it weekly and posts the results. I'm comfortable drinking it."
+  },
+  {
+   "id": "s039",
+   "label": "VALID",
+   "argument": "Yes, I smoked for fifteen years. I know that makes this a bit rich coming from me. But it damaged my lungs, and I've got the scans to show you. Please think hard before you start."
+  },
+  {
+   "id": "s040",
+   "label": "VALID",
+   "argument": "Our warehouse had nine injuries last year and seven involved the same conveyor. Fixing or replacing that machine ought to be the first safety project."
+  },
+  {
+   "id": "s041",
+   "label": "VALID",
+   "argument": "The shop will only refund within 28 days. You bought the coat on the 3rd and today's the 26th, so if you're not keeping it, go today."
+  },
+  {
+   "id": "s042",
+   "label": "VALID",
+   "argument": "Planting the tomatoes now would be a gamble. Our average last frost is May 10 and it's only April 18. I'd keep them on the windowsill a few more weeks."
+  },
+  {
+   "id": "s043",
+   "label": "VALID",
+   "argument": "Dr. Osei has published on concussion in teenagers for twenty years, and her advice matches the national guidelines. I trust her when she says he should sit out two more weeks."
+  },
+  {
+   "id": "s044",
+   "label": "VALID",
+   "argument": "The merger would leave one hospital group running 80 percent of the beds in the region. Patients here would have few other places to go. Prices have tended to rise after similar mergers elsewhere. Regulators are right to look closely at it."
+  },
+  {
+   "id": "s045",
+   "label": "VALID",
+   "argument": "You said the budget was $5,000. The quote came in at $7,200. Either we find another $2,200 or we cut the scope, and the board has already turned down extra money. So let's talk about what to cut. My first suggestion is the custom lighting."
+  },
+  {
+   "id": "s046",
+   "label": "VALID",
+   "argument": "I don't think we should fire the agency over one late delivery. They've hit every other date for three years and they told us about this one in advance."
+  },
+  {
+   "id": "s047",
+   "label": "VALID",
+   "argument": "Turn the breaker off before you touch that switch. Mains voltage can kill you, and the breaker's right there in the hall."
+  },
+  {
+   "id": "s048",
+   "label": "VALID",
+   "argument": "The kids got to bed around 11 all weekend and today they're both cranky and yawning. An early night would probably do them good."
+  },
+  {
+   "id": "s049",
+   "label": "VALID",
+   "argument": "House prices here rose 40 percent in five years while wages rose 12. No wonder first-time buyers are struggling."
+  },
+  {
+   "id": "s050",
+   "label": "VALID",
+   "argument": "The phone's battery drops from 60 percent to dead in an hour, and the settings page says it's at 71 percent health. A $70 battery swap is worth trying before you spend $800 on a new one."
+  },
+  {
+   "id": "s051",
+   "label": "VALID",
+   "argument": "Before we call the program a success, let's compare with the schools that didn't get it. Scores went up everywhere this year."
+  },
+  {
+   "id": "s052",
+   "label": "VALID",
+   "argument": "She's allergic to peanuts and the label says \"may contain traces,\" so pick a different snack for the party."
+  },
+  {
+   "id": "s053",
+   "label": "VALID",
+   "argument": "I liked the hotel, but light sleepers should ask for a room at the back. Ours faced the tram line and the first one rattled past at 5:20 each morning."
+  },
+  {
+   "id": "s054",
+   "label": "VALID",
+   "argument": "I've nothing against Marcus personally, and he's done good work on the garden. But he was convicted of embezzling from his last two employers. The treasurer has sole access to our account. I'd be against giving him that particular job."
+  },
+  {
+   "id": "s055",
+   "label": "VALID",
+   "argument": "The candidate says crime doubled. Police figures show 812 incidents last year against 790 the year before, which is about a 3 percent rise. He's wrong on that point."
+  },
+  {
+   "id": "s056",
+   "label": "VALID",
+   "argument": "We ran the ad on half the stores, chosen by lottery, and those stores sold 8 percent more. That's a good reason to extend it, at least for a couple of months."
+  },
+  {
+   "id": "s057",
+   "label": "VALID",
+   "argument": "Running a household budget isn't the same as running a country's, but in both cases interest on debt eats into what you can spend on other things. So the size of the interest bill does matter."
+  },
+  {
+   "id": "s058",
+   "label": "VALID",
+   "argument": "I'd skip the extended warranty. It's $120 on a $300 microwave, the maker already covers two years, and most faults show up early."
+  },
+  {
+   "id": "s059",
+   "label": "VALID",
+   "argument": "Your knee swelled up after each of the last four runs and it's fine when you cycle. Try cycling for a month and see a physio if it doesn't settle."
+  },
+  {
+   "id": "s060",
+   "label": "VALID",
+   "argument": "Three of our volunteers have quit since the shifts went to six hours, and all three gave the longer shifts as the reason. We ought to think about going back to four."
+  },
+  {
+   "id": "s061",
+   "label": "VALID",
+   "argument": "The museum's free on the first Sunday and we're in town that day, so going then would save us $64."
+  },
+  {
+   "id": "s062",
+   "label": "VALID",
+   "argument": "There's no perfect lock, but most bike thefts here are quick grabs of bikes with cheap cables. A decent U-lock would lower your odds of being the next one."
+  },
+  {
+   "id": "s063",
+   "label": "VALID",
+   "argument": "I've read the bill twice now. Section 4 lets the agency share records without a warrant. There's no review process anywhere in the text. That worries me. I'd like to see it amended before anyone votes for it."
+  },
+  {
+   "id": "s064",
+   "label": "VALID",
+   "argument": "Mum cried when she saw the photos, and of course she did. She lost her sister in that house. The market isn't going anywhere and nobody needs the money this month. Let's give her some time before we bring up selling it."
+  },
+  {
+   "id": "s065",
+   "label": "VALID",
+   "argument": "The plane was delayed by four hours for a mechanical fault, not weather. The rules for that route give compensation past three hours, so it's worth filing a claim."
+  },
+  {
+   "id": "s066",
+   "label": "VALID",
+   "argument": "Half the class failed the test, including students who usually do well. Maybe some questions were unclear. I'd look over the paper before giving anyone a zero."
+  },
+  {
+   "id": "s067",
+   "label": "VALID",
+   "argument": "Quick note on the vendor. We've asked three times for their security audit, first on the 4th and most recently yesterday. They haven't sent it or explained why. Until they do, I can't recommend giving them customer data."
+  },
+  {
+   "id": "s068",
+   "label": "VALID",
+   "argument": "The new café is lovely, but with five small tables and no bookings it won't work for a group of twelve."
+  },
+  {
+   "id": "s069",
+   "label": "VALID",
+   "argument": "Cutting the bus would hit the people with the fewest alternatives: a third of riders on the 14 don't own a car, according to the transit agency's survey. I hope the council keeps it."
+  },
+  {
+   "id": "s070",
+   "label": "VALID",
+   "argument": "The recipe for the bread calls for strong flour because it has more protein and holds its shape better. With cake flour you'll likely get a flatter loaf."
+  },
+  {
+   "id": "s071",
+   "label": "VALID",
+   "argument": "I flipped it over and the serial number matches the recall list on the manufacturer's site. Unplug the heater and send off for the refund."
+  },
+  {
+   "id": "s072",
+   "label": "VALID",
+   "argument": "Our goalkeeper has a broken finger. Playing the backup is a risk, sure, but playing someone who can't catch is a bigger one."
+  },
+  {
+   "id": "s073",
+   "label": "VALID",
+   "argument": "By \"full time\" the policy means 35 hours or more, and it says so on page two. You're contracted for 36. You qualify for the dental plan."
+  },
+  {
+   "id": "s074",
+   "label": "VALID",
+   "argument": "The paint's peeling on the north wall only, and that's the wall with the broken gutter above it. Fix the gutter before you repaint or it'll probably happen again."
+  },
+  {
+   "id": "s075",
+   "label": "VALID",
+   "argument": "Teachers aren't leaving for one reason. In the exit interviews 60 percent mentioned pay. Workload came up in 48 percent and behaviour in 30. A raise alone would help. It likely wouldn't fix the problem by itself."
+  },
+  {
+   "id": "s076",
+   "label": "VALID",
+   "argument": "I'd love to come, but I've got an exam at 8 the next morning and I did badly on the last one after a late night. Rain check?"
+  },
+  {
+   "id": "s077",
+   "label": "VALID",
+   "argument": "Congrats on the offer! One thing to check, though. They lost $9 million last year, have $4 million in the bank, and haven't signed new investors. Joining now would be a real risk. Ask about their runway before you accept."
+  },
+  {
+   "id": "s078",
+   "label": "VALID",
+   "argument": "Medicine A and medicine B did equally well in the head-to-head trial, and B costs a tenth as much. Unless a patient has a particular reason to avoid B, starting with it makes sense."
+  },
+  {
+   "id": "s079",
+   "label": "VALID",
+   "argument": "You've been driving for nine hours and you just drifted over the line, so pull in at the next stop and let me take over."
+  },
+  {
+   "id": "s080",
+   "label": "VALID",
+   "argument": "The forum's full of people whose engines failed, but people with working engines don't usually post about it. I'd want actual failure rates before I crossed the model off."
+  },
+  {
+   "id": "s081",
+   "label": "VALID",
+   "argument": "Our lease bans subletting without written consent. If you put the room on a rental site without asking, we could be evicted, so email the agent first."
+  },
+  {
+   "id": "s082",
+   "label": "VALID",
+   "argument": "The well tested at 14 micrograms of arsenic per litre against a legal limit of 10, so we should use bottled water for drinking and cooking until the filter's in."
+  },
+  {
+   "id": "s083",
+   "label": "VALID",
+   "argument": "Since Lina speaks Portuguese, has lived in Lisbon and already knows the client, she's the obvious one to send."
+  },
+  {
+   "id": "s084",
+   "label": "VALID",
+   "argument": "The old software still works, but the company stopped issuing security fixes in January. Since it handles payroll, we need to plan a move this year."
+  },
+  {
+   "id": "s085",
+   "label": "VALID",
+   "argument": "Everyone needs to calm down about the new coach. It's one loss. Three starters were out injured and we were playing the top team in the league. Judge her after ten games, when there's something to go on."
+  },
+  {
+   "id": "s086",
+   "label": "VALID",
+   "argument": "Seedlings on the sunny shelf are twice the height of the ones on the dark shelf, and they came from the same packet, same soil, same watering. More light seems to be what's helping them."
+  },
+  {
+   "id": "s087",
+   "label": "VALID",
+   "argument": "The restaurant got a hygiene rating of 1 out of 5 last month, and the report mentions mice in the kitchen. Let's eat somewhere else."
+  },
+  {
+   "id": "s088",
+   "label": "VALID",
+   "argument": "I asked for the raise in March with a list of what I'd delivered, and was told to wait for the review. The review is done and it was excellent. It's reasonable to ask again now."
+  },
+  {
+   "id": "s089",
+   "label": "VALID",
+   "argument": "Yes, a few cyclists run red lights. That's a reason to ticket those cyclists, but it doesn't tell us much about whether the bike lane is a good idea."
+  },
+  {
+   "id": "s090",
+   "label": "VALID",
+   "argument": "It was 2 degrees overnight and the car clicks but won't turn over. The battery's six years old. I'd test that before anything else."
+  },
+  {
+   "id": "s091",
+   "label": "VALID",
+   "argument": "The insurer covers storm damage but not gradual wear. The surveyor's report calls it wear. I doubt a claim would succeed, though you can still ask."
+  },
+  {
+   "id": "s092",
+   "label": "VALID",
+   "argument": "Dear neighbours, the tree on the shared boundary was examined by a certified arborist, who found the trunk hollow to about 70 percent. We propose removing it before winter and splitting the $900 cost."
+  },
+  {
+   "id": "s093",
+   "label": "VALID",
+   "argument": "Cut the grapes lengthways into quarters, because a whole one is just the right size and shape to block a toddler's airway."
+  },
+  {
+   "id": "s094",
+   "label": "VALID",
+   "argument": "We polled 1,050 randomly chosen voters and 52 percent back the measure, with a margin of error of 3 points. It's too close to call."
+  },
+  {
+   "id": "s095",
+   "label": "VALID",
+   "argument": "You promised the kids a trip to the lake if they finished their chores, and they did. We should go, even if it's a bit grey out."
+  },
+  {
+   "id": "s096",
+   "label": "VALID",
+   "argument": "My brother sold insurance for that company for eight years and says the sales targets pushed staff to upsell. He's only one person, but it's enough to make me read the small print."
+  },
+  {
+   "id": "s097",
+   "label": "VALID",
+   "argument": "The lab's results couldn't be repeated by four other groups using the same method. Until someone manages it, I'd treat the finding as unproven."
+  },
+  {
+   "id": "s098",
+   "label": "VALID",
+   "argument": "Cheap boots cost me $60 and last a winter. My good pair was $210 and it's on its fifth year with one resole. For anyone who walks to work, paying more up front can be worth it."
+  },
+  {
+   "id": "s099",
+   "label": "VALID",
+   "argument": "The witness identified him from 80 metres away, at night, without her glasses. The jury has good reason to be cautious about that testimony."
+  },
+  {
+   "id": "s100",
+   "label": "VALID",
+   "argument": "With the credit card at 24 percent and the savings account paying 4, it makes sense to clear the card first and keep a bit back for emergencies."
+  },
+  {
+   "id": "s101",
+   "label": "VALID",
+   "argument": "I understand you're angry, and you've every right to be, since they lost your mother's ring. Ask for the manager's name and put the complaint in writing so there's a record."
+  },
+  {
+   "id": "s102",
+   "label": "VALID",
+   "argument": "The pool closes at 8 and it's 7:15 now. With the drive, we'd get maybe twenty minutes in the water. Tomorrow would be better."
+  },
+  {
+   "id": "s103",
+   "label": "VALID",
+   "argument": "Since the school moved the start time from 7:40 to 8:30, tardiness is down by a third. The two nearby schools that didn't change saw no drop. It looks as though the later start helped."
+  },
+  {
+   "id": "s104",
+   "label": "VALID",
+   "argument": "We only have one oven, and the turkey needs it until four. Pies have to be baked tonight or go in after the bird."
+  },
+  {
+   "id": "s105",
+   "label": "VALID",
+   "argument": "Mr. Dalton is the main investor in the company that wants the zoning change, and he sits on the committee that decides it. He should step aside for this vote."
+  },
+  {
+   "id": "s106",
+   "label": "VALID",
+   "argument": "Two of the peer reviewers pointed out that the paper left out patients who dropped out. That could make the drug look better than it is, so I'd hold off changing our practice."
+  },
+  {
+   "id": "s107",
+   "label": "VALID",
+   "argument": "The router's fine; my laptop gets full speed in the same room. Your tablet is the only thing that's slow, so the problem is probably on the tablet."
+  },
+  {
+   "id": "s108",
+   "label": "VALID",
+   "argument": "I'm voting yes on the levy. It'd cost our house around $85 a year. Since they lost a crew, the fire station's average response has gone from 6 minutes to 11. With my husband's heart condition, five minutes matters to us. You may weigh it differently, and that's fair."
+  },
+  {
+   "id": "s109",
+   "label": "VALID",
+   "argument": "Don't leave milk out for the hedgehogs, since they're lactose intolerant and a shallow dish of water is kinder."
+  },
+  {
+   "id": "s110",
+   "label": "VALID",
+   "argument": "The couch is 38 inches deep and the door is 32 inches wide. It might go in on its side with the legs off, but measure before you pay for delivery."
+  },
+  {
+   "id": "s111",
+   "label": "VALID",
+   "argument": "Our support queue triples each December, going back five years of data. I'd plan on temporary staff again this December."
+  },
+  {
+   "id": "s112",
+   "label": "VALID",
+   "argument": "Nobody at the meeting spoke against the plan, but half the team was off sick. I'd email round before we take that as agreement."
+  },
+  {
+   "id": "s113",
+   "label": "VALID",
+   "argument": "Some of the criticism of the film is fair. The middle drags, two subplots go nowhere, and it's nearly three hours long. I still liked it for the acting."
+  },
+  {
+   "id": "s114",
+   "label": "VALID",
+   "argument": "The seller won't let us bring a mechanic, the mileage doesn't match the service book, and he wants cash today. Walk away."
+  },
+  {
+   "id": "s115",
+   "label": "VALID",
+   "argument": "Lifeguards are cut from the beach after September 15. We're going on the 20th with small kids, so I'd pick the hotel with the shallow pool."
+  },
+  {
+   "id": "s116",
+   "label": "VALID",
+   "argument": "The pamphlet says turmeric cures arthritis. The studies I could find were small and showed modest relief at most. No harm in cooking with it, but keep taking what the rheumatologist gave you."
+  },
+  {
+   "id": "s117",
+   "label": "VALID",
+   "argument": "Sales of umbrellas and sales of soup both climb in winter. I wouldn't read anything into the two lines moving together; the weather's doing it."
+  },
+  {
+   "id": "s118",
+   "label": "VALID",
+   "argument": "Your cover letter names the wrong company in the second paragraph, so fix it before you send it or the recruiter will notice."
+  },
+  {
+   "id": "s119",
+   "label": "VALID",
+   "argument": "The drought has cut the reservoir to 31 percent, and the long-range outlook is dry through March. A hosepipe ban is unpopular but it's a proportionate step."
+  },
+  {
+   "id": "s120",
+   "label": "VALID",
+   "argument": "We could get the cheaper stroller, but we live on the fourth floor with no lift and it weighs 13 kilos. The lighter one's worth the extra to us."
+  },
+  {
+   "id": "s121",
+   "label": "VALID",
+   "argument": "Last three times we used this caterer the food was late. I'm open to giving them another go for something small, just not the wedding."
+  },
+  {
+   "id": "s122",
+   "label": "VALID",
+   "argument": "The drug lowers the risk from 2 in 1,000 to 1 in 1,000. That's half, as the ad says, but the actual gain for you is small, so talk over the side effects with your doctor."
+  },
+  {
+   "id": "s123",
+   "label": "VALID",
+   "argument": "I'd like to put Ana forward for team lead. She's been here longest and knows the billing system inside out. She's also trained four of our new starters, and they all speak well of her. She's told me she wants it. I think she'd do well."
+  },
+  {
+   "id": "s124",
+   "label": "VALID",
+   "argument": "There's fresh sawdust under the beam and the little holes are new since spring. Could well be woodworm. Get someone in to look before we hang the swing off it."
+  },
+  {
+   "id": "s125",
+   "label": "VALID",
+   "argument": "If the tap water were the cause, the neighbours on the same main would have the rash too, and none of them do. Let's look at the new detergent next."
+  },
+  {
+   "id": "s126",
+   "label": "VALID",
+   "argument": "The charity spends 91 cents of each dollar on its programs and publishes audited accounts. That's the kind of openness I look for, so I'm happy to give again."
+  },
+  {
+   "id": "s127",
+   "label": "VALID",
+   "argument": "Building on the flood plain is asking for trouble. The river's been over that field in 2007, 2014 and 2021, and the planning officer's own map marks it as high risk."
+  },
+  {
+   "id": "s128",
+   "label": "VALID",
+   "argument": "He says the photo proves they were in Paris in May, but the trees in it are bare. It was more likely taken in winter."
+  },
+  {
+   "id": "s129",
+   "label": "VALID",
+   "argument": "We won eight of ten with Ortiz pitching and four of eleven without him. He's not the only factor, but I'd be nervous about trading him."
+  },
+  {
+   "id": "s130",
+   "label": "VALID",
+   "argument": "The apartment's lovely and the price is right. My hesitation is mould: there was a patch behind the wardrobe and a damp smell in the bathroom. Ask them to treat it before we sign anything."
+  },
+  {
+   "id": "s131",
+   "label": "VALID",
+   "argument": "Kids under 13 aren't allowed accounts under the app's terms, and Sophie's 11. That's a no for now, love, but we can look at it again when you're older."
+  },
+  {
+   "id": "s132",
+   "label": "VALID",
+   "argument": "The new password rule made people write passwords on sticky notes; I saw nine on my way to the kitchen. A password manager might get us better security with less grumbling."
+  },
+  {
+   "id": "s133",
+   "label": "VALID",
+   "argument": "We switched to LED bulbs in the whole building and the electricity bill fell 18 percent compared with the same months last year. Tenancy and opening hours didn't change. The bulbs very likely account for most of it."
+  },
+  {
+   "id": "s134",
+   "label": "VALID",
+   "argument": "You don't have to like the referee to accept that the replay shows the ball a foot over the line."
+  },
+  {
+   "id": "s135",
+   "label": "VALID",
+   "argument": "The ladder's rated for 100 kilos. You plus the toolbag plus the tiles is well over that. Use the scaffold."
+  },
+  {
+   "id": "s136",
+   "label": "VALID",
+   "argument": "Oat milk splits in my coffee unless I warm it first. Warming it slowly has worked every morning this week, so give that a go."
+  },
+  {
+   "id": "s137",
+   "label": "VALID",
+   "argument": "The company says it can't afford raises, yet it paid out a record $40 million dividend in the same quarter. I think we're justified in asking them to explain that."
+  },
+  {
+   "id": "s138",
+   "label": "VALID",
+   "argument": "Exercise and depression are linked in lots of surveys, but low mood can also keep people on the sofa. The trials where people were assigned to exercise are more convincing, and those do show a moderate benefit."
+  },
+  {
+   "id": "s139",
+   "label": "VALID",
+   "argument": "I'm not going to sign a form I haven't read. Send me the full terms tonight and I'll give you an answer tomorrow."
+  },
+  {
+   "id": "s140",
+   "label": "VALID",
+   "argument": "Passports are taking about eight weeks to renew and we fly in ten, so get the forms off this week or pay for the fast service."
+  },
+  {
+   "id": "s141",
+   "label": "VALID",
+   "argument": "Two hikers were rescued from that gully last month after the path washed out, and the park website still lists it as closed. We'll take the ridge route."
+  },
+  {
+   "id": "s142",
+   "label": "VALID",
+   "argument": "The kitten is five weeks old. Vets generally advise keeping them with the mother until eight weeks or more, so ask the owner to wait."
+  },
+  {
+   "id": "s143",
+   "label": "VALID",
+   "argument": "Our town tried the free parking weekend twice. Shop takings rose both times, by 6 and 9 percent, and dipped back after. A third trial over the summer seems worth it."
+  },
+  {
+   "id": "s144",
+   "label": "VALID",
+   "argument": "A tax is a charge the government makes you pay. This fee is optional, since you only pay if you use the boat ramp, so I think calling it a tax is a stretch."
+  },
+  {
+   "id": "s145",
+   "label": "VALID",
+   "argument": "The deposit is still sitting with the agent. The inventory was signed off with no damage, and I have a copy. It's been five weeks and the legal limit is 14 days. I've sent two polite emails. Time to open a dispute."
+  },
+  {
+   "id": "s146",
+   "label": "VALID",
+   "argument": "I'd go with the plumber who quoted $450 over the one at $300. The cheaper one isn't licensed, and unlicensed work could void our home insurance."
+  },
+  {
+   "id": "s147",
+   "label": "VALID",
+   "argument": "The painting may not be a real Hartley. The signature is on top of the varnish, and the dealer has no papers from before 1990. Have it examined before you bid."
+  },
+  {
+   "id": "s148",
+   "label": "VALID",
+   "argument": "There were 31 kids in Ella's class last year and there are 22 this year. Her teacher now has time to hear her read each week. Her reading's really come on. I can't prove the class size did it. I'm glad of the change all the same."
+  },
+  {
+   "id": "s149",
+   "label": "VALID",
+   "argument": "We're not obliged to match their price. They're clearing old stock, and ours is this year's model with a longer guarantee. I'd tell customers exactly that."
+  },
+  {
+   "id": "s150",
+   "label": "VALID",
+   "argument": "Statement from the water company: a burst main on Hill Road has cut supply to about 600 homes. Crews are on site and expect repairs to take until evening. Customers in the affected streets may wish to store water if they still have pressure."
+  },
+  {
+   "id": "s151",
+   "label": "VALID",
+   "argument": "Omar can't have sent that email from the office at 3pm. The door log shows he left at 1:40, and the message came from the desktop, not his phone. Somebody else may have used his machine."
+  },
+  {
+   "id": "s152",
+   "label": "VALID",
+   "argument": "Tuna has more mercury than sardines, and you're pregnant and eating it most days. The midwife's leaflet suggests no more than a couple of portions a week. Want me to pick up some salmon instead?"
+  },
+  {
+   "id": "s153",
+   "label": "VALID",
+   "argument": "Your essay says the war started over trade, but two of the sources you cite put more weight on the border dispute. Either deal with that or soften the claim."
+  },
+  {
+   "id": "s154",
+   "label": "VALID",
+   "argument": "I've lived beside that road for thirty years and the trucks have definitely got louder to my ears. That's just my impression, so I'm asking the council to measure it."
+  },
+  {
+   "id": "s155",
+   "label": "VALID",
+   "argument": "The gym wants a 12-month contract. You've joined three gyms and stopped going by March each time. Pay by the visit for a while and see if it sticks."
+  },
+  {
+   "id": "s156",
+   "label": "VALID",
+   "argument": "A flashlight app has no need for my contacts or my microphone, and this one asked for both, so I've deleted it."
+  },
+  {
+   "id": "s157",
+   "label": "VALID",
+   "argument": "If the package had been delivered, the courier would have a signature or a photo, because they always take one for parcels over $100. They've admitted they have neither. Odds are it never got here."
+  },
+  {
+   "id": "s158",
+   "label": "VALID",
+   "argument": "You're right that the fence won't keep out every deer. It kept out most of them at the allotment, though, and I'd settle for losing a few beans rather than the lot."
+  },
+  {
+   "id": "s159",
+   "label": "VALID",
+   "argument": "Coach, Tess has a doctor's note saying no contact until the 14th and the match is on the 12th, so she can come and cheer but she can't play."
+  },
+  {
+   "id": "s160",
+   "label": "VALID",
+   "argument": "The mill closed in 2016 and the census shows the town lost a tenth of its people by 2020. Other things were going on too, but losing 700 jobs in a place that size surely played a part."
+  },
+  {
+   "id": "f001",
+   "label": "ad_hominem",
+   "argument": "Why would anyone listen to Trish's plan for the car park? The woman's been divorced twice and can't even keep a houseplant alive."
+  },
+  {
+   "id": "f002",
+   "label": "ad_hominem",
+   "argument": "His article on interest rates is rubbish. Have you seen the guy? Greasy ponytail, lives with his mum, probably never had a girlfriend."
+  },
+  {
+   "id": "f003",
+   "label": "strawman",
+   "argument": "So you'd like the kids to have an hour less screen time. Right, so basically you want them cut off from all their friends and living like it's 1850. I'm not doing that to them."
+  },
+  {
+   "id": "f004",
+   "label": "strawman",
+   "argument": "The cycling group asked for one protected lane on Harbour Street. I'm sorry, but I can't support people who want to ban cars and leave pensioners stranded at home."
+  },
+  {
+   "id": "f005",
+   "label": "false_dilemma",
+   "argument": "Either we put Mum in the care home this month or we accept that she's going to die alone on the kitchen floor. Pick one."
+  },
+  {
+   "id": "f006",
+   "label": "false_dilemma",
+   "argument": "You're coming to the rally on Saturday or you don't care what happens to this town. Simple as that."
+  },
+  {
+   "id": "f007",
+   "label": "slippery_slope",
+   "argument": "If we let Josh hand this essay in late, next he'll be skipping classes, then he'll drop out, and by 25 he'll be sleeping in a bus shelter. The deadline stays."
+  },
+  {
+   "id": "f008",
+   "label": "slippery_slope",
+   "argument": "First they want us to allow dogs on the patio. Then it's dogs inside, then cats, then somebody's goat, and before long the health department shuts the whole restaurant down. No dogs."
+  },
+  {
+   "id": "f009",
+   "label": "appeal_to_authority",
+   "argument": "My dentist says the housing market's going to crash in the spring, and he's a very clever man with two degrees. We're selling now."
+  },
+  {
+   "id": "f010",
+   "label": "appeal_to_authority",
+   "argument": "That quarterback with the three rings swears by the copper bracelet for joint pain. He'd know. I've ordered one for your grandad."
+  },
+  {
+   "id": "f011",
+   "label": "hasty_generalization",
+   "argument": "Got off the train in Lyon, asked two people for directions, and both were rude. People in that city are horrible."
+  },
+  {
+   "id": "f012",
+   "label": "hasty_generalization",
+   "argument": "We hired one graduate from that college and he lasted a week. I'm binning every application from there from now on."
+  },
+  {
+   "id": "f013",
+   "label": "circular_reasoning",
+   "argument": "You can trust what Derek tells you, because he's an honest guy. How do I know he's honest? He told me so, and he wouldn't lie."
+  },
+  {
+   "id": "f014",
+   "label": "circular_reasoning",
+   "argument": "This is the best-selling diary app because more people buy it than any other, and the reason more people buy it is that it's the best seller."
+  },
+  {
+   "id": "f015",
+   "label": "appeal_to_emotion",
+   "argument": "Picture your little girl's face on Christmas morning when there's no pony under that tree. Picture the tears. Now tell me the finance plan is a bad deal."
+  },
+  {
+   "id": "f016",
+   "label": "appeal_to_emotion",
+   "argument": "My heart just swells when I see that old flag over the stadium, and I get goosebumps every time. That's how I know the new stadium tax is the right thing for the county."
+  },
+  {
+   "id": "f017",
+   "label": "false_cause",
+   "argument": "The rooster starts up and then the sun rises, every single day. Old Pete reckons if we got rid of that bird we'd be sitting in the dark, and I can't fault him."
+  },
+  {
+   "id": "f018",
+   "label": "false_cause",
+   "argument": "Ice in the freezer aisle ran out the same week the store got its new logo. That logo is costing them stock."
+  },
+  {
+   "id": "f019",
+   "label": "tu_quoque",
+   "argument": "You're telling me to slow down? You got a speeding ticket in May. So 90 is fine."
+  },
+  {
+   "id": "f020",
+   "label": "tu_quoque",
+   "argument": "Our manager says we shouldn't take long lunches, but she was gone for two hours on Friday. Clearly there's nothing wrong with long lunches."
+  },
+  {
+   "id": "f021",
+   "label": "appeal_to_nature",
+   "argument": "I don't bother with sunscreen, it's all chemicals. The sun is natural and so is skin, so a bit of baking can't do you any harm."
+  },
+  {
+   "id": "f022",
+   "label": "appeal_to_nature",
+   "argument": "This sleep tonic comes straight from a wild root, nothing made in a lab. You can give it to the baby without worrying."
+  },
+  {
+   "id": "f023",
+   "label": "bandwagon",
+   "argument": "Everybody at work has put money into that coin. Forty people can't all be wrong, so I'm moving my savings over tonight."
+  },
+  {
+   "id": "f024",
+   "label": "bandwagon",
+   "argument": "Two million downloads in a month! With that many folks on the keto gummies, they obviously work."
+  },
+  {
+   "id": "f025",
+   "label": "argument_from_incredulity",
+   "argument": "I can't get my head round how a plane that heavy stays up on air alone. There's got to be something they're not telling us."
+  },
+  {
+   "id": "f026",
+   "label": "argument_from_incredulity",
+   "argument": "So the eye just sort of evolved, bit by bit? Sorry, I can't picture that at all. It didn't happen."
+  },
+  {
+   "id": "f027",
+   "label": "poisoning_the_well",
+   "argument": "Before Mr. Hale gets up to speak, just bear in mind that he's a known liar and anything out of his mouth tonight will be more of the same."
+  },
+  {
+   "id": "f028",
+   "label": "poisoning_the_well",
+   "argument": "Your aunt's going to ring you with her side of it. She twists everything, always has, so whatever she says about the will, don't believe a word."
+  },
+  {
+   "id": "f029",
+   "label": "genetic_fallacy",
+   "argument": "The idea for that recycling scheme came out of some guy's drunken bet in a pub. No way it's worth the council's time."
+  },
+  {
+   "id": "f030",
+   "label": "genetic_fallacy",
+   "argument": "You know wedding rings started as a sign that the wife was property? So if you wear one, you're saying you own her."
+  },
+  {
+   "id": "f031",
+   "label": "red_herring",
+   "argument": "You're asking why the accounts are $4,000 short. What I'd like to talk about is how hard this team worked on the summer fair, and what a wonderful day it was for the children."
+  },
+  {
+   "id": "f032",
+   "label": "red_herring",
+   "argument": "Yes, the report says our river has sewage in it. But have you seen how good our high street looks since we put in the hanging baskets? People come from miles around."
+  },
+  {
+   "id": "f033",
+   "label": "whataboutism",
+   "argument": "People keep going on about our factory's emissions. What about the shipping companies? What about China? Nobody says a word about them."
+  },
+  {
+   "id": "f034",
+   "label": "whataboutism",
+   "argument": "Ok so I forgot to pay the electric. And what about you leaving the back door unlocked all night in July? Funny how that never comes up."
+  },
+  {
+   "id": "f035",
+   "label": "moving_the_goalposts",
+   "argument": "You said you'd believe me when I showed you a study, and fine, that's a study. But it's only one. Oh, there are five? Well, none of them were done in this state, so it still doesn't count."
+  },
+  {
+   "id": "f036",
+   "label": "moving_the_goalposts",
+   "argument": "Okay, she passed the driving test, and I did say that was the condition. But a real driver can handle a motorway in snow. Until she's done that she's not getting the keys."
+  },
+  {
+   "id": "f037",
+   "label": "non_sequitur",
+   "argument": "Priya has lovely handwriting. She'll be great at running the warehouse."
+  },
+  {
+   "id": "f038",
+   "label": "non_sequitur",
+   "argument": "The bakery on the corner opens at six, so my cousin must have got the job in Denver."
+  },
+  {
+   "id": "f039",
+   "label": "appeal_to_fear",
+   "argument": "Go ahead, leave the alarm off the order. Then one night you'll wake up to a stranger standing over your bed with a knife. Our premium package is $89 a month."
+  },
+  {
+   "id": "f040",
+   "label": "appeal_to_fear",
+   "argument": "Vote for the other lot and you won't recognize your own street in a year. Gangs on every corner, your kids too scared to walk to school. Vote Brannigan."
+  },
+  {
+   "id": "f041",
+   "label": "appeal_to_pity",
+   "argument": "Professor, my essay deserves an A. I've had an awful term, my hamster died, and I cried the whole time I was writing it."
+  },
+  {
+   "id": "f042",
+   "label": "appeal_to_pity",
+   "argument": "You can't say the soup was bad, he's been so lonely since the restaurant went quiet. It has to be a five-star review."
+  },
+  {
+   "id": "f043",
+   "label": "appeal_to_ridicule",
+   "argument": "A four-day week? Ha! Why not a zero-day week, and we'll all get paid in rainbows and unicorn rides. Next item."
+  },
+  {
+   "id": "f044",
+   "label": "appeal_to_ridicule",
+   "argument": "She thinks the building is settling. Oh yes, I'm sure it's tucking itself in with a cup of cocoa. Honestly, what a joke, ignore her."
+  },
+  {
+   "id": "f045",
+   "label": "appeal_to_spite",
+   "argument": "Remember how the Hendersons laughed at us when our tent blew down? Well, they're the ones asking for the speed bumps. I'm voting no."
+  },
+  {
+   "id": "f046",
+   "label": "appeal_to_spite",
+   "argument": "Don't sign the petition for longer nursery hours. Those parents never once said thank you when we did the bake sale, so let them stew."
+  },
+  {
+   "id": "f047",
+   "label": "appeal_to_tradition",
+   "argument": "Men have carried the banner in this parade since 1911. That's how it's done, so no, a woman can't carry it."
+  },
+  {
+   "id": "f048",
+   "label": "appeal_to_tradition",
+   "argument": "My father put butter on burns, and his father before him. I'm not about to change what four generations of us have done."
+  },
+  {
+   "id": "f049",
+   "label": "appeal_to_novelty",
+   "argument": "This mattress only came out last month, it's the very latest one. It's bound to be better for your back than that old model."
+  },
+  {
+   "id": "f050",
+   "label": "appeal_to_novelty",
+   "argument": "Why are we still teaching long division? There's a brand new curriculum out. Newer is better, so let's switch before September."
+  },
+  {
+   "id": "f051",
+   "label": "snob_appeal",
+   "argument": "This isn't a watch for everyone. People with real taste, the sort who summer in Antibes, already know it's the finest one made."
+  },
+  {
+   "id": "f052",
+   "label": "snob_appeal",
+   "argument": "Oh, you drink the supermarket red? Anyone with a refined palate buys from Maison Verel. That's how you can tell theirs is the better wine."
+  },
+  {
+   "id": "f053",
+   "label": "false_equivalence",
+   "argument": "You ate the last yoghurt without asking, and he emptied our joint account. You've both taken something that wasn't yours, so you're each as bad as the other."
+  },
+  {
+   "id": "f054",
+   "label": "false_equivalence",
+   "argument": "One side has a geologist with forty years of survey data and the other has a bloke with a blog. Two opinions, equal weight, and that's how the programme should treat them."
+  },
+  {
+   "id": "f055",
+   "label": "perfect_solution",
+   "argument": "Speed cameras won't stop every single crash on that road. There'll still be idiots. So it's pointless putting any up."
+  },
+  {
+   "id": "f056",
+   "label": "perfect_solution",
+   "argument": "What's the use of a food bank? People will be hungry again next week. If it doesn't end poverty, don't bother."
+  },
+  {
+   "id": "f057",
+   "label": "middle_ground",
+   "argument": "You say the wall is 10 feet over the boundary and he says it's not over at all. Then it must be 5 feet over, and that's the truth of it."
+  },
+  {
+   "id": "f058",
+   "label": "middle_ground",
+   "argument": "Half the family says the milk's gone off and half says it's fine, so let's assume it's partly off and drink half a glass each. The answer's always somewhere in between."
+  },
+  {
+   "id": "f059",
+   "label": "begging_the_question",
+   "argument": "Eating meat is wrong because it's immoral to feed on animals."
+  },
+  {
+   "id": "f060",
+   "label": "begging_the_question",
+   "argument": "That haunted inn is obviously full of ghosts. All those spirits of the dead walking the hallways at night are proof of it."
+  },
+  {
+   "id": "f061",
+   "label": "loaded_question",
+   "argument": "When did you stop fiddling your expenses, Colin?"
+  },
+  {
+   "id": "f062",
+   "label": "loaded_question",
+   "argument": "Why does the school board hate our children so much that it would change the lunch menu? I'd like an answer tonight."
+  },
+  {
+   "id": "f063",
+   "label": "appeal_to_ignorance",
+   "argument": "No one's ever proved there isn't a big cat living on the moor. So there's one up there."
+  },
+  {
+   "id": "f064",
+   "label": "appeal_to_ignorance",
+   "argument": "You can't show me that my crystals didn't help your migraine, which means they did."
+  },
+  {
+   "id": "f065",
+   "label": "shifting_burden_of_proof",
+   "argument": "I'm telling you the treasurer is on the take. You don't think so? Fine, then you prove he isn't."
+  },
+  {
+   "id": "f066",
+   "label": "shifting_burden_of_proof",
+   "argument": "Our detox patch pulls toxins out through your feet overnight. If you doubt it, it's up to you to come up with evidence that it doesn't."
+  },
+  {
+   "id": "f067",
+   "label": "argument_from_silence",
+   "argument": "I texted Leah to ask if she'd scratched my car and she hasn't replied. That's as good as a confession."
+  },
+  {
+   "id": "f068",
+   "label": "argument_from_silence",
+   "argument": "The old parish diary doesn't mention any fire in 1742. So there was no fire that year, whatever the locals say."
+  },
+  {
+   "id": "f069",
+   "label": "anecdotal",
+   "argument": "They say seat belts save lives, but my uncle walked away from a wreck precisely because he wasn't wearing his. I don't buckle up."
+  },
+  {
+   "id": "f070",
+   "label": "anecdotal",
+   "argument": "I know what the research says about antibiotics and colds. All I can tell you is I took some in February and was better in three days, so they work on colds."
+  },
+  {
+   "id": "f071",
+   "label": "cherry_picking",
+   "argument": "The fund's a winner. Look, up 14 percent in March and up 11 in October! No need to go into the other ten months."
+  },
+  {
+   "id": "f072",
+   "label": "cherry_picking",
+   "argument": "Of the nine studies on this pan coating, here's the one that found no problems. As you can see, science says it's safe."
+  },
+  {
+   "id": "f073",
+   "label": "sampling_bias",
+   "argument": "We asked people at the golf club whether the country needs a wealth tax, and 88 percent said no. The nation has spoken."
+  },
+  {
+   "id": "f074",
+   "label": "sampling_bias",
+   "argument": "I ran a poll on my gaming channel and nine out of ten people play more than four hours a day. So that's what the average adult does."
+  },
+  {
+   "id": "f075",
+   "label": "overgeneralization",
+   "argument": "Teenagers never think about anyone but themselves. All of them, every time."
+  },
+  {
+   "id": "f076",
+   "label": "overgeneralization",
+   "argument": "Exercise is good for you, so your nan should be out jogging the day after her hip operation."
+  },
+  {
+   "id": "f077",
+   "label": "post_hoc",
+   "argument": "I wore my green socks on Monday and got the job on Tuesday. Those socks are getting framed."
+  },
+  {
+   "id": "f078",
+   "label": "post_hoc",
+   "argument": "They put up the phone mast in April and by June my roses had black spot. The mast did that."
+  },
+  {
+   "id": "f079",
+   "label": "single_cause",
+   "argument": "Kids can't read as well as they used to, and the reason is phones. That's it. Take the phones away and it's solved."
+  },
+  {
+   "id": "f080",
+   "label": "single_cause",
+   "argument": "The Roman Empire fell because they had lead in the pipes. People write these huge books about it, but it was the pipes."
+  },
+  {
+   "id": "f081",
+   "label": "correlation_causation",
+   "argument": "Countries that eat more chocolate win more Nobel prizes. I'm sending a box of truffles to the physics department."
+  },
+  {
+   "id": "f082",
+   "label": "correlation_causation",
+   "argument": "The more firefighters turn up, the worse the damage is. I've looked at the figures and it's a very clear line. We should send fewer firefighters."
+  },
+  {
+   "id": "f083",
+   "label": "weak_analogy",
+   "argument": "A company is like a family, and you don't ask your family for overtime pay, do you?"
+  },
+  {
+   "id": "f084",
+   "label": "weak_analogy",
+   "argument": "Learning the violin is a bit like riding a bike, both take balance. You picked up cycling in an afternoon, so you'll be playing at the wedding by Sunday."
+  },
+  {
+   "id": "f085",
+   "label": "false_analogy",
+   "argument": "Employees are like nails. You've got to hit them on the head to get any work out of them."
+  },
+  {
+   "id": "f086",
+   "label": "false_analogy",
+   "argument": "The brain's a computer, and when my computer is slow I add more memory and it's fixed. So this memory supplement will speed up your thinking."
+  },
+  {
+   "id": "f087",
+   "label": "apples_to_oranges",
+   "argument": "Our village had 3 burglaries last year and London had tens of thousands. We've clearly got the better police force."
+  },
+  {
+   "id": "f088",
+   "label": "apples_to_oranges",
+   "argument": "My nephew earned $900 in one weekend selling his motorbike, and you make that in a week of nursing. He's obviously better at making money than you."
+  },
+  {
+   "id": "f089",
+   "label": "equivocation",
+   "argument": "The sign says \"fine for parking here.\" Well, if it's fine, it's fine, so I left the car."
+  },
+  {
+   "id": "f090",
+   "label": "equivocation",
+   "argument": "You keep saying you've got faith your bus will come. So you're a person of faith, same as me, and it makes no sense that you don't go to church."
+  },
+  {
+   "id": "f091",
+   "label": "amphiboly",
+   "argument": "The note said, \"Put the cake on the table and eat it.\" So I've made a start on the table. Tastes of varnish."
+  },
+  {
+   "id": "f092",
+   "label": "amphiboly",
+   "argument": "The paper says police shot a man with a knife. I had no idea officers were allowed to shoot knives at people. They need better weapons."
+  },
+  {
+   "id": "f093",
+   "label": "accent",
+   "argument": "Mum said, \"Don't throw stones at the neighbour's windows.\" She only said the NEIGHBOUR'S, so ours are fair game."
+  },
+  {
+   "id": "f094",
+   "label": "accent",
+   "argument": "The captain wrote in the log, \"The mate was sober today.\" Today! So he must be drunk every other day of the voyage."
+  },
+  {
+   "id": "f095",
+   "label": "definist",
+   "argument": "Let's be clear about what tax is: the government stealing your wages. And since everybody agrees stealing is wrong, there's nothing left to debate."
+  },
+  {
+   "id": "f096",
+   "label": "definist",
+   "argument": "By \"success\" I mean owning your own business. You're a head surgeon on a salary, so I'm afraid you haven't been successful."
+  },
+  {
+   "id": "f097",
+   "label": "composition",
+   "argument": "Every player we signed is the best in the world in his position. That's the best team in the world, guaranteed."
+  },
+  {
+   "id": "f098",
+   "label": "composition",
+   "argument": "Each of these ingredients is delicious: anchovies, custard, strawberries, mustard. Imagine how good the pie's going to be!"
+  },
+  {
+   "id": "f099",
+   "label": "division",
+   "argument": "The orchestra is world famous, so the guy on third trombone has to be world famous too. Get his autograph."
+  },
+  {
+   "id": "f100",
+   "label": "division",
+   "argument": "That airline is hugely profitable. Every one of its routes must be making a fortune, including the little one to the island."
+  },
+  {
+   "id": "f101",
+   "label": "ecological_fallacy",
+   "argument": "Neighborhoods with more immigrants had higher average test scores in the state data. So the immigrant kid in your class will be one of the top scorers."
+  },
+  {
+   "id": "f102",
+   "label": "ecological_fallacy",
+   "argument": "Rich states voted blue, so when I meet a rich person I know which way they voted."
+  },
+  {
+   "id": "f103",
+   "label": "affirming_the_consequent",
+   "argument": "If he was cheating on her he'd be working late. He's working late. There you go, he's cheating."
+  },
+  {
+   "id": "f104",
+   "label": "affirming_the_consequent",
+   "argument": "When the pilot light's out there's no hot water. We've got no hot water this morning, therefore the pilot light is out, no need to check anything else."
+  },
+  {
+   "id": "f105",
+   "label": "denying_the_antecedent",
+   "argument": "If you've got a degree from Oxford you're smart. Ben hasn't got one, so Ben isn't smart."
+  },
+  {
+   "id": "f106",
+   "label": "denying_the_antecedent",
+   "argument": "They told us that if it rained the match would be off. It isn't raining, so the match is definitely on. Get in the car."
+  },
+  {
+   "id": "f107",
+   "label": "base_rate_neglect",
+   "argument": "The test for this one-in-a-million disease is 99 percent accurate and mine came back positive. So there's a 99 percent chance I've got it. I'm writing my will."
+  },
+  {
+   "id": "f108",
+   "label": "base_rate_neglect",
+   "argument": "He's quiet, wears glasses and loves poetry. He's got to be a classics professor rather than a truck driver, never mind how many more truck drivers there are."
+  },
+  {
+   "id": "f109",
+   "label": "gamblers_fallacy",
+   "argument": "Red has come up seven times running. Black is due, so I'm putting the rent on it."
+  },
+  {
+   "id": "f110",
+   "label": "gamblers_fallacy",
+   "argument": "We've had four girls in a row. The next baby's practically certain to be a boy, so go ahead and paint the room blue."
+  },
+  {
+   "id": "f111",
+   "label": "regression_fallacy",
+   "argument": "After her worst round of golf in ten years I shouted at her, and the next day she played much better. Shouting works."
+  },
+  {
+   "id": "f112",
+   "label": "regression_fallacy",
+   "argument": "The five branches with the most complaints in January got a motivational poster, and in February their complaints fell back to around normal. Get those posters into every branch."
+  },
+  {
+   "id": "f113",
+   "label": "survivorship_bias",
+   "argument": "All the billionaires I've read about dropped out and took huge risks. Drop out and take huge risks, son, that's how it's done."
+  },
+  {
+   "id": "f114",
+   "label": "survivorship_bias",
+   "argument": "Look at these hundred-year-old houses, still standing strong. They built everything properly in those days, not like now."
+  },
+  {
+   "id": "f115",
+   "label": "texas_sharpshooter",
+   "argument": "I went through forty illnesses in the parish records, and look, gout is unusually high on our street. The quarry must cause gout. I knew there'd be something."
+  },
+  {
+   "id": "f116",
+   "label": "texas_sharpshooter",
+   "argument": "If you take every seventh letter of the president's speech, and start from the third paragraph, it spells \"HELP.\" That can't be an accident."
+  },
+  {
+   "id": "f117",
+   "label": "appeal_to_consequences",
+   "argument": "There can't be asbestos in the school. If there were, we'd have to close it and it would cost millions."
+  },
+  {
+   "id": "f118",
+   "label": "appeal_to_consequences",
+   "argument": "If we've no free will then nobody's to blame for anything, and that would be dreadful. So we do have free will."
+  },
+  {
+   "id": "f119",
+   "label": "appeal_to_motive",
+   "argument": "The nurse only told you to get the flu jab because the clinic gets paid for each one. So it's no use to you."
+  },
+  {
+   "id": "f120",
+   "label": "appeal_to_motive",
+   "argument": "Of course Janet says the roof needs replacing. She wants a nicer view from her window. The roof's fine."
+  },
+  {
+   "id": "f121",
+   "label": "two_wrongs",
+   "argument": "The phone company overcharged me for months, so I kept the extra handset they sent by mistake and told them it never arrived. That makes it fair."
+  },
+  {
+   "id": "f122",
+   "label": "two_wrongs",
+   "argument": "Their fans keyed our coach last season. Go on, let their tyres down. They had it coming."
+  },
+  {
+   "id": "f123",
+   "label": "ad_hominem_circumstantial",
+   "argument": "You're a landlord, so naturally you'd argue against rent control. That's all I need to know about your argument."
+  },
+  {
+   "id": "f124",
+   "label": "ad_hominem_circumstantial",
+   "argument": "The farmer says badgers aren't spreading it this year, but he's selling his land to a wildlife trust. We can throw his figures out on that basis."
+  },
+  {
+   "id": "f125",
+   "label": "complex_question",
+   "argument": "Are you going to be a good boy and go to bed now? Yes or no? You said yes to being good, so off to bed."
+  },
+  {
+   "id": "f126",
+   "label": "complex_question",
+   "argument": "Do you support freedom and the new parking charges? Just a yes or a no, please, councillor."
+  },
+  {
+   "id": "f127",
+   "label": "no_true_scotsman",
+   "argument": "No proper chef uses a microwave. Oh, Luca does, and he's got a star? Then he's not a proper chef."
+  },
+  {
+   "id": "f128",
+   "label": "no_true_scotsman",
+   "argument": "Metal fans don't cry at concerts. You did? Well, you can't be a real metal fan, can you."
+  },
+  {
+   "id": "f129",
+   "label": "suppressed_correlative",
+   "argument": "Everything's a risk if you think about it, even getting out of bed. So there's no such thing as a safe sport, and free climbing is no more dangerous than chess."
+  },
+  {
+   "id": "f130",
+   "label": "suppressed_correlative",
+   "argument": "Nobody's ever really unselfish. If you give away a kidney, it's because you wanted to, and doing what you want is selfish. So every act is a selfish one."
+  },
+  {
+   "id": "f131",
+   "label": "appeal_to_force",
+   "argument": "I think you'll agree my figures are right, Sam. Contracts are up for renewal next month and I'd hate for yours to get lost."
+  },
+  {
+   "id": "f132",
+   "label": "appeal_to_force",
+   "argument": "Say pineapple belongs on pizza one more time and you're walking home. See, I knew you'd come round to my way of thinking."
+  },
+  {
+   "id": "f133",
+   "label": "appeal_to_flattery",
+   "argument": "Someone as sharp as you doesn't need the small print explained. You've clearly got an eye for a bargain, so you already know this timeshare is a good buy."
+  },
+  {
+   "id": "f134",
+   "label": "appeal_to_flattery",
+   "argument": "You're easily the most brilliant teacher in this school, and so stylish too. A person of your intelligence can see that my grade should be higher."
+  },
+  {
+   "id": "f135",
+   "label": "appeal_to_wealth",
+   "argument": "He's worth $300 million. When he says fasting cures cancer, I listen. You don't get that rich by being wrong."
+  },
+  {
+   "id": "f136",
+   "label": "appeal_to_wealth",
+   "argument": "This face cream is $480 a jar and that one's $9. Which one works better? I think the price tells you."
+  },
+  {
+   "id": "f137",
+   "label": "appeal_to_common_sense",
+   "argument": "You don't need a study to know that cold weather gives you a cold. It's just common sense, end of."
+  },
+  {
+   "id": "f138",
+   "label": "appeal_to_common_sense",
+   "argument": "Any fool can see the earth isn't moving. Use your loaf. If it was, we'd feel it."
+  },
+  {
+   "id": "f139",
+   "label": "loaded_language",
+   "argument": "These bloodsucking bureaucrats have hatched another vile scheme to strangle hardworking families with their so-called bin collection rota. It must be stopped."
+  },
+  {
+   "id": "f140",
+   "label": "loaded_language",
+   "argument": "Do we really want this heartless, money-grubbing butcher of a developer smearing his concrete filth over our precious meadow? Reject the application."
+  },
+  {
+   "id": "f141",
+   "label": "weasel_words",
+   "argument": "Some experts suggest our pillow may help support up to 80 percent better sleep. Order now and feel the difference."
+  },
+  {
+   "id": "f142",
+   "label": "weasel_words",
+   "argument": "It's been said that there are certain questions about the headteacher's past. Many people are concerned. I think she ought to resign."
+  },
+  {
+   "id": "f143",
+   "label": "continuum_fallacy",
+   "argument": "One more biscuit won't make you fat, and neither will the one after that. There's no exact biscuit where you'd become fat, so eat as many as you like."
+  },
+  {
+   "id": "f144",
+   "label": "continuum_fallacy",
+   "argument": "At what point does a stubble become a beard? Day four? Day nine? You can't say, so there's no difference between the two, and I'm within the clean-shaven rule."
+  },
+  {
+   "id": "f145",
+   "label": "reification",
+   "argument": "The market is angry with us this week and wants to see a sacrifice. If we let some people go, it will forgive us."
+  },
+  {
+   "id": "f146",
+   "label": "reification",
+   "argument": "History has already chosen our side, and history doesn't like to be kept waiting. That's why the motion should pass."
+  }
+ ]
+}

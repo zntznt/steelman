@@ -50,9 +50,12 @@ export const CONFIG = {
                                // max(1-own-denial) and min(2-own-denial) isolated f/VALID across all
                                // fallacies; the midpoint is the right gate.
 
-  // Cue routing (suggestFamily/suggestBucket). Scores are specificity-weighted: a cue listed by N
+  // Cue routing (suggestFamily). Scores are specificity-weighted: a cue listed by N
   // families is worth 1/N. Only suggest when the top family clears a real signal AND clearly beats
   // the runner-up — better to show the full picker than to confidently misroute (panel M-1).
+  // One phrase is never enough. When it was, 15 of 160 fair arguments the site had never seen got a hint,
+  // and 18 of the 47 hints on flawed ones were wrong (blind-corpus-3, tests/routing.test.js).
+  CUE_MIN_HITS: 2,        // separate phrases needed before we suggest anything
   CUE_MIN_SCORE: 0.5,     // top weighted score must reach this to surface a suggestion
   CUE_MIN_MARGIN: 1.0,    // ...and be ≥ this × the runner-up family's score (relaxed from 1.3 — expanded cues create more overlap)
 
@@ -597,7 +600,8 @@ function normPhrase(s) {
 
 // Scan a pasted argument for family routing cues (whole-word case-insensitive match, no AI).
 // Scores each family by the SPECIFICITY-WEIGHTED sum of its matched cues (a cue shared by N families
-// counts 1/N). Only returns a suggestion when the top score clears CUE_MIN_SCORE *and* clearly beats
+// counts 1/N). Only returns a suggestion when CUE_MIN_HITS separate phrases match, the top score clears
+// CUE_MIN_SCORE *and* it clearly beats
 // the runner-up (CUE_MIN_MARGIN) — otherwise null, and the UI just shows the full picker. Better to
 // suggest nothing than to confidently misroute (the panel showed wrong suggestions steer novices).
 export function suggestFamily(data, text) {
@@ -605,36 +609,24 @@ export function suggestFamily(data, text) {
   const w = cueWeights(data);
   const scores = {}; const hits = {};
   for (const [fam, cues] of Object.entries(data.familyCues || {})) {
-    let score = 0, n = 0;
+    const found = new Map();                                 // normalized phrase -> weight
     for (const cue of (cues || [])) {
-      if (hay.includes(normPhrase(cue))) { score += w[cue.toLowerCase()] || 0; n++; }
+      const phrase = normPhrase(cue);
+      if (hay.includes(phrase)) found.set(phrase, w[cue.toLowerCase()] || 0);
     }
-    scores[fam] = score; hits[fam] = n;
+    // "what about" inside "what about the" is one piece of evidence, not two.
+    const separate = [...found].filter(([p]) => ![...found.keys()].some((q) => q !== p && q.includes(p)));
+    scores[fam] = separate.reduce((sum, [, weight]) => sum + weight, 0);
+    hits[fam] = separate.length;
   }
   const ranked = Object.entries(scores).filter(([, s]) => s > 0).sort((a, b) => b[1] - a[1]);
   const top = ranked[0], second = ranked[1];
   // confidence gate: enough signal, and a clear winner over the runner-up
   const confident = top
+    && hits[top[0]] >= CONFIG.CUE_MIN_HITS
     && top[1] >= CONFIG.CUE_MIN_SCORE
     && top[1] >= CONFIG.CUE_MIN_MARGIN * (second ? second[1] : 0);
   return { top: confident ? top[0] : null, scores, hits };
-}
-
-// Suggest a BUCKET (top-level of the 2-level picker) by summing its families' specificity-weighted
-// cue scores. Same confidence gate. Returns {top, scores}.
-export function suggestBucket(data, text) {
-  const { scores: famScores } = suggestFamily(data, text);
-  const scores = {};
-  for (const [fam, s] of Object.entries(famScores)) {
-    const bucket = data.familyMeta[fam]?.bucket;
-    if (bucket) scores[bucket] = (scores[bucket] || 0) + s;
-  }
-  const ranked = Object.entries(scores).filter(([, s]) => s > 0).sort((a, b) => b[1] - a[1]);
-  const top = ranked[0], second = ranked[1];
-  const confident = top
-    && top[1] >= CONFIG.CUE_MIN_SCORE
-    && top[1] >= CONFIG.CUE_MIN_MARGIN * (second ? second[1] : 0);
-  return { top: confident ? top[0] : null, scores };
 }
 
 // Surface the most likely SIBLING FALLACIES ("moves") within a chosen family, so the UI can show a

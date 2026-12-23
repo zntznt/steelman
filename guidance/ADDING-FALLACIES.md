@@ -128,7 +128,8 @@ ticking ✓ is the charitable reading and ✗ (missing) is what hints at the fal
 
 **(b) The family** — if you reused an existing `family` in step 1, you're done. If you created a new
 one, add it under `"families"` with a display name, the user-facing "what feels off?" prompt, and
-≥3 routing cues (lowercase substrings the text scanner looks for in a pasted argument):
+≥3 routing cues (whole phrases the text scanner looks for in a pasted argument). It takes two separate
+matches to suggest a family. Skip ordinary phrases a fair argument would also use, like "it was the":
 
 ```json
 {
