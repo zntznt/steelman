@@ -4,9 +4,9 @@ A static site. No build step, no framework, no dependencies, no server, no AI at
 entirely in the browser and is hosted on GitHub Pages. Everything the engine knows lives in
 `data/*.json`; the engine itself is ~400 lines of pure functions.
 
-> **The live flow is the positive-first checklist (v2), presented as a two-pane "Reading Desk"** (a
-> pinned sidebar with the argument and step receipts, plus a right pane running the flow; see
-> `src/styles.css` and `src/ui.js`). The UI drives:
+> **The live flow is the positive-first checklist (v2), presented as one structure** (the argument
+> rests on a beam, Steely the mascot holds it up, the reader's answers stack under his feet, and the
+> flow runs beside him; see `src/ui.js`, `src/styles.css`, and `mascot/README.md`). The UI drives:
 > paste → `suggestBucket()`/`suggestFamily()` scan for keyword cues and suggest a bucket or family
 > (user overrides freely) → the user picks a bucket, then a family within it (or "Nothing, it seems
 > sound") → for families with authored move content, `suggestMoves()` surfaces the 2-3 likely sibling
@@ -46,14 +46,14 @@ steelman/
 │   ├── engine.js           # ALL the reasoning. Pure functions. Imported by UI + tests.
 │   ├── ui.js               # render-from-state controller. No reasoning lives here.
 │   ├── styles.css          # the calm aesthetic
-│   └── mascot.js           # optional mascot image-swapper; currently unwired, index.html
-│                            #   doesn't load it (see mascot/README.md)
+│   └── steely.js           # the mascot, drawn and animated in code (see mascot/README.md)
 ├── tests/
 │   ├── engine.test.js       # the math, vs ENGINE-SPEC.md traces, on a fixed tiny bank
 │   ├── checklist.test.js    # the live checklist flow, on the real catalog
 │   ├── coverage.test.js     # sequential-engine reachability & catch floor (auto-derived paths)
 │   ├── calibration.test.js  # sequential-engine fixtures: 0 false accusations + catch-rate floor (G10)
-│   └── suggestmoves.test.js # the "which move is it?" surfacing, on the real catalog
+│   ├── suggestmoves.test.js # the "which move is it?" surfacing, on the real catalog
+│   └── steely.test.js       # the mascot never favors an answer or drops the argument
 ├── tools/                  # dev scripts, not shipped to the app
 │   ├── merge-catalog.mjs    # merges a catalog-expansion result into data/{fallacies,questions,families}.json
 │   ├── routing-measure.mjs  # measures suggestFamily/suggestBucket/suggestMoves accuracy on a labeled corpus

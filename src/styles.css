@@ -1,10 +1,8 @@
-/* Steelman: the Reading Desk.
-   A two-pane reading desk. The pasted argument stays pinned in a left sidebar for the whole session,
-   with step "receipts" accumulating beneath it, while the right pane walks the picker flow. Warm,
-   printed, flat: no shadows, no gradient washes, no texture. One display serif (Fraunces) for
-   headings and the argument quote; system sans for UI; a mono face for kickers, step numbers, and
-   scale labels. The goodwill thesis made visual: calm, generous, sure of itself without raising its
-   voice. */
+/* Steelman: one structure. The pasted argument rests on a beam across the top, Steely holds it up, the
+   reader's answers stack under his feet, and the questions sit beside him. Warm, printed, flat: no
+   shadows, no texture outside the drawing. One display serif (Fraunces) for headings and the quote;
+   system sans for UI; a mono face for kickers, step numbers, and scale labels. Calm, generous, sure of
+   itself without raising its voice. */
 
 /* ---------- display face: Fraunces (variable opsz+wght), latin subset, self-hosted ---------- */
 /* Relative src on purpose: this ships to a project-pages base (/steelman/). */
@@ -38,10 +36,10 @@
   --suggest-hover: #e9e2d0;
   --hair: #d8d2c2;        /* hairline borders */
   --sep: #e2ddd0;         /* list-row separators */
-  --edge: #b7b1a2;        /* stronger borders (frame, segmented control, textarea, secondary buttons) */
+  --edge: #8a8373;        /* stronger borders (frame, segmented control, textarea, secondary buttons) */
   --ink: #211f1a;         /* headings, body, primary buttons */
   --ink-2: #6d675a;       /* secondary text */
-  --ink-3: #a39b89;       /* tertiary / faint text, inactive numerals */
+  --ink-3: #6f695c;       /* tertiary / faint text, inactive numerals */
   --rust: #8a3324;        /* now markers, suggested badges, no state, accuse verdict */
   --green: #3f6b45;       /* check marks, yes state, holds-up verdict */
   --green-ink: #40513f;   /* quiet green link ink (toggles, teaching summary) */
@@ -50,7 +48,8 @@
 }
 
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+/* Keyboard focus must never land behind the pinned argument. --over is its height (ui.js). */
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--over, 0px) + 12px); }
 /* A class that sets `display` (e.g. .checks, .picker) otherwise beats the UA [hidden] rule, which
    would leave folded rows visible. Keep the hidden attribute authoritative. */
 [hidden] { display: none !important; }
@@ -64,35 +63,96 @@ body {
 
 #app { display: block; }
 
-/* ---------- the desk: two panes, full viewport ---------- */
-.desk {
-  display: flex;
-  align-items: stretch;
-  min-height: 100vh;
-  min-height: 100dvh;
-  background: var(--page);
+/* ---------- one structure: a load, a beam, and someone holding it ---------- */
+.desk { --stand: 264px; --gap: 44px; min-height: 100vh; min-height: 100dvh; background: var(--page); }
+.frame {
+  display: grid;
+  grid-template-columns: var(--stand) minmax(0, 1fr);
+  column-gap: var(--gap);
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 40px;
 }
+/* Overhead: their words, resting on the beam. It dips when a load lands (steely.js sets --sag). */
+.overhead { position: relative; z-index: 2; transform: translateY(var(--sag, 0)); }
+.overhead > .frame { padding-top: 14px; padding-bottom: 12px; align-items: end; }
+.desk--start .overhead > .frame { padding-top: 24px; padding-bottom: 18px; }
+.overhead::before { content: ""; position: absolute; inset: -40px 0 0; z-index: -1; background: var(--rail-bg); }
+.beam {
+  position: relative;
+  height: 20px;
+  border-block: 3px solid var(--ink);
+  background: linear-gradient(#d6d9d1 0 22%, #b4b8b1 22% 68%, #868c85 68%);   /* the same steel he is made of */
+}
+.beam .frame { position: absolute; inset: 0; }
+.beam-mark {
+  position: absolute;
+  left: calc(40px + var(--stand) * .866);
+  top: 50%;
+  width: 22px; height: 22px;
+  margin: -11px 0 0 -11px;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: var(--gilt);
+  animation: mark .28s .4s backwards;                        /* his hand gets there first */
+}
+.beam-mark--sound { background: var(--green); }
+@keyframes mark { from { transform: scale(0); } }
+.beam .frame { padding: 0; }
 
-/* ---------- the pinned sidebar ---------- */
-.rail {
-  width: 340px;
-  flex: none;
-  background: var(--rail-bg);
-  border-right: 1px solid var(--hair);
-  padding: 28px 28px 24px;
-  display: flex;
-  flex-direction: column;
+.brand { align-self: start; padding-top: 5px; }
+.brand-mark { font: 600 13px/1 var(--font-mono); letter-spacing: .16em; text-transform: uppercase; }
+.brand-tag { font: 13px/1.4 var(--font-ui); color: var(--ink-2); margin-top: 5px; }
+.brand-step, .brand .restart { display: none; }
+.load { min-width: 0; max-width: 46rem; }
+
+/* Under the beam: he stands on the left, the reading happens beside him. */
+.under { padding-bottom: 56px; align-items: start; }
+.stand { position: relative; z-index: 3; }
+.steely svg { display: block; width: 100%; height: auto; overflow: visible; }
+
+/* On a long page the argument and the one holding it stay put. --over is the overhead's height (ui.js). */
+@media (min-width: 821px) and (min-height: 700px) {
+  .desk:not(.desk--start) .overhead { position: sticky; top: 0; }
+  .desk:not(.desk--start) .stand { position: sticky; top: var(--over, 0); }
 }
-.rail-brand { display: flex; flex-direction: column; }
-.rail-mark {
-  font: 600 11px/1 var(--font-mono);
-  letter-spacing: .18em;
-  text-transform: uppercase;
+@media (min-width: 821px) and (max-width: 1080px) { .desk { --stand: 230px; --gap: 36px; } }
+
+/* The footing: the reader's own answers, laid under his feet. */
+.footing { display: flex; flex-direction: column; margin-top: -6px; }
+.course {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 38px;
+  margin-top: -2px;
+  padding: 6px 12px;
+  border: 2px solid var(--ink);
+  background: none;
   color: var(--ink);
+  font: 13px/1.3 var(--font-ui);
+  text-align: left;
 }
-.rail-tag { font: 12px/1.4 var(--font-ui); color: var(--ink-2); margin: 4px 0 28px; }
-.rail-step { display: none; }   /* mobile-only step counter */
+.course:first-child { border-top-width: 3px; }
+.course-num { width: 1ch; font: 600 12px/1 var(--font-mono); color: var(--ink-2); }
+.course-label { flex: 1 0 auto; }
+.course-value { font-weight: 600; font-size: 12px; text-align: right; text-wrap: balance; }
+.course.is-future { color: var(--ink-2); border-color: var(--edge); }
+.course.is-future .course-value { font-weight: 400; }
+.course.is-now, .course.is-done { position: relative; z-index: 1; }     /* ink edges sit over pale ones */
+.course.is-now { background: #fff; }
+.course.is-now .course-label { font-weight: 600; }
+.course.is-now .course-value { color: var(--ink-2); font-weight: 400; }
+.course.is-done { background: #d6d9d1; }                                 /* finished steps turn to steel */
+button.course { cursor: pointer; transition: background .15s ease; }
+button.course .course-value { text-decoration: underline; text-underline-offset: 2px; }
+button.course:hover { background: #c6cac1; }
+button.course:focus-visible { outline: 2px solid var(--ink); outline-offset: -3px; }
+.restart { align-self: flex-start; margin-top: 8px; font-size: 13px; }
 
+/* The argument */
 .rail-quote-wrap { margin-bottom: 0; }
 .rail-quote {
   margin: 0;
@@ -104,8 +164,8 @@ body {
 }
 .rail-quote.clamped {
   display: -webkit-box;
-  -webkit-line-clamp: 8;
-  line-clamp: 8;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
@@ -113,48 +173,23 @@ body {
   display: block;
   -webkit-line-clamp: none;
   line-clamp: none;
-  overflow: visible;
+  max-height: 40vh;
+  max-height: 40dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
 }
-.rail-note { font: 12px/1.4 var(--font-ui); color: var(--ink-2); margin-top: 10px; }
-.rail-expand { margin-top: 8px; }
+.rail-quote:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.rail-note { display: flex; align-items: baseline; gap: 14px; margin-top: 2px; font: 12px/1.4 var(--font-ui); color: var(--ink-2); }
 
-.rail-foot {
-  margin-top: auto;
-  display: flex;
-  flex-direction: column;
-  border-top: 1px solid var(--hair);
-  padding-top: 16px;
-}
-.receipt {
-  display: flex;
-  gap: 10px;
-  align-items: baseline;
-  padding: 7px 0;
-}
-.receipt.is-future { opacity: .45; }
-.receipt-num { font: 600 11px/1 var(--font-mono); color: var(--ink); flex: none; }
-.receipt.is-now .receipt-num { color: var(--rust); }
-.receipt.is-done .receipt-num { color: var(--green); }
-.receipt-label { font: 400 13px/1.3 var(--font-ui); color: var(--ink); }
-.receipt.is-now .receipt-label { font-weight: 600; }
-.receipt-value {
-  margin-left: auto;
-  font: 600 12px/1.3 var(--font-ui);
-  color: var(--ink);
-  text-align: right;
-  max-width: 150px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.receipt-value.is-now-tag { font-weight: 400; font-size: 11px; color: var(--rust); }
-.rail-restart { margin-top: 14px; align-self: flex-start; color: var(--ink-2); font-size: 13px; }
+.paste-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: end; }
+.paste-row .paste { min-height: 7rem; max-height: 45vh; max-width: none; field-sizing: content; }   /* grows with the paste where supported */
+.under .pane-intro--wide { margin-bottom: 8px; }
+.example-use { font-size: 13px; padding: 5px 4px; white-space: nowrap; color: var(--green-ink); }
 
 /* ---------- the right pane ---------- */
 .pane {
-  flex: 1;
   min-width: 0;
-  padding: 44px 48px 56px;
+  padding: 22px 0 0;
 }
 
 .kicker {
@@ -192,7 +227,7 @@ body {
 .title-accuse { color: var(--rust); }
 .title-valid { color: var(--green); }
 
-.pane-intro { font: 14px/1.5 var(--font-ui); color: var(--ink-2); margin: 0 0 24px; max-width: 44rem; }
+.pane-intro { font: 14px/1.5 var(--font-ui); color: var(--ink-2); margin: 0 0 16px; max-width: 44rem; }
 .pane-intro--wide { font-size: 15px; line-height: 1.55; margin-bottom: 8px; max-width: 42rem; }
 .pane-gloss { font: 13px/1.5 var(--font-ui); color: var(--ink-3); margin: 0 0 24px; max-width: 42rem; }
 .pane-body { font: 15px/1.55 var(--font-ui); color: var(--ink); margin: 0 0 22px; max-width: 42rem; }
@@ -219,7 +254,9 @@ body {
   font: italic 500 16px/1.45 var(--font-display);
   font-variation-settings: "opsz" 24;
   color: var(--ink);
+  margin: 0;
 }
+.example-quote + .example-quote { margin-top: 6px; }
 
 .paste {
   display: block;
@@ -303,7 +340,7 @@ body {
   align-items: baseline;
   text-align: left;
   width: 100%;
-  padding: 13px 8px;
+  padding: 11px 8px;
   border: none;
   border-bottom: 1px solid var(--sep);
   background: transparent;
@@ -451,30 +488,39 @@ body {
 /* ---------- reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   .btn, .link, .pick-row, .seg-btn { transition: none; }
+  .beam-mark { animation: none; }
 }
 
-/* ---------- mobile: the sidebar becomes a pinned top header (<= 720px) ---------- */
-@media (max-width: 720px) {
-  .desk { flex-direction: column; }
-  .rail {
-    width: auto;
-    border-right: none;
-    border-bottom: 1px solid var(--hair);
-    padding: 16px 20px 14px;
-    position: sticky;
-    top: 0;
-    z-index: 5;
-  }
-  .rail-brand { flex-direction: row; justify-content: space-between; align-items: baseline; }
-  .rail-mark { font-size: 10px; }
-  .rail-tag { display: none; }
-  .rail-step { display: inline; font: 600 11px/1 var(--font-mono); color: var(--ink-2); }
-  .rail-quote { font-size: 17px; line-height: 1.35; margin-top: 8px; font-variation-settings: "opsz" 30; }
-  .rail-quote.clamped { -webkit-line-clamp: 2; line-clamp: 2; }
-  .rail-note { display: none; }
-  .rail-foot { display: none; }
+/* ---------- high contrast: a chosen answer, a button and the scale must survive the system palette ---------- */
+@media (forced-colors: active) {
+  .btn { border: 1px solid ButtonText; }
+  .seg-btn.on { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  .scale-line, .scale-tick, .scale-dot { forced-color-adjust: none; background: CanvasText; }
+  .scale-dot { background: Highlight; }
+}
 
-  .pane { padding: 22px 20px 40px; }
+/* ---------- narrow: same structure, he stands beside the question (<= 820px) ---------- */
+@media (max-width: 820px) {
+  .desk { --stand: 118px; }
+  .frame { display: block; padding: 0 20px; }
+  .overhead > .frame, .desk--start .overhead > .frame { padding-top: 12px; padding-bottom: 10px; }
+  .brand { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 0; margin-bottom: 5px; }
+  .brand-mark { font-size: 11px; }
+  .brand-tag { display: none; }
+  .brand-step { display: block; margin-left: auto; font: 600 11px/1 var(--font-mono); color: var(--ink-2); }
+  .brand .restart { display: block; margin: 0; padding: 6px 0; font-size: 12px; }
+  .rail-quote { font-size: 17px; font-variation-settings: "opsz" 30; }
+  .beam { height: 13px; border-width: 2px; }
+  .beam-mark { left: calc(12px + var(--stand) * .866); width: 14px; height: 14px; margin: -7px 0 0 -7px; border-width: 2px; }
+  .paste-row { grid-template-columns: 1fr; }
+  .paste-row .btn { justify-self: end; }
+
+  /* He floats, so the question wraps beside him and the choices take the full width below. */
+  .stand { z-index: 1; float: left; width: var(--stand); margin: 0 14px 4px -8px; }
+  .steely { margin-top: 5px; }         /* the pinned header sits over him here, so keep his hands below the beam */
+  .footing { display: none; }
+  .pane { padding-top: 18px; }
+  .picker, .checks, .scale, .premises, .teach, .pane-foot, .action-row, .example { clear: left; }
   .pane-title { font-size: 23px; }
   .pane-title--big { font-size: 25px; margin-bottom: 14px; }
   .pane-title--hero { font-size: 26px; }
@@ -497,4 +543,15 @@ body {
   .scale-row { grid-template-columns: minmax(4.5rem, 8rem) 1fr 3.6rem; gap: 8px; }
   .scale-ends { grid-template-columns: minmax(4.5rem, 8rem) 1fr 3.6rem; }
   .pane-foot { max-width: 100%; }
+}
+@media (max-width: 820px) and (min-height: 501px) {
+  .desk:not(.desk--start) .overhead { position: sticky; top: 0; }
+}
+@media (max-width: 360px) { .desk { --stand: 84px; } }
+
+/* A phone on its side, or a page zoomed far in: the argument gives up height so the choices can start. */
+@media (max-height: 500px) {
+  .rail-quote { font-size: 17px; }
+  .rail-quote.clamped { -webkit-line-clamp: 1; line-clamp: 1; }
+  .rail-quote.clamped.open { -webkit-line-clamp: none; line-clamp: none; }
 }
