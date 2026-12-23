@@ -1,18 +1,15 @@
-// Steelman UI: the Reading Desk. Positive-first, family-routed checklist.
+// Steelman UI. Positive-first, family-routed checklist.
 // All reasoning lives in the (tested) engine; this file gathers a paste, a family choice, and a
 // virtue checklist, then asks the engine to score. Adding a fallacy never touches this file.
 //
-// Layout: a two-pane desk. The pasted argument is pinned in a left sidebar for the whole session,
-// with step "receipts" accumulating beneath it, while the right pane walks the picker flow.
+// Layout: one structure. The pasted argument rests on a beam across the top, Steely (steely.js) stands
+// under it, the reader's answers stack up as his footing, and the questions sit beside him.
 //
 // Flow: paste -> (cue scan suggests a family) -> pick a family -> confirm the argument's virtues
 //       (yes it does this / no it falls short / doesn't apply) -> tentative + teaching verdict.
-//
-// The engine, the flow logic, the suggestion gating, the fold thresholds and the tri-state
-// neutrality are unchanged from the prior version. This is a reskin of the DOM, not a refactor of
-// the decisions.
 
 import { loadData, scoreChecklist, suggestFamily, suggestBucket, suggestMoves, CONFIG } from './engine.js';
+import { mount as mountSteely } from './steely.js';
 
 const app = document.getElementById('app');
 const el = (tag, props = {}, ...kids) => {
@@ -32,11 +29,14 @@ const el = (tag, props = {}, ...kids) => {
 let DATA = null;       // loaded bank (incl. families, familyMeta, familyCues, tells)
 let argument = '';     // the pasted argument, for reference + cue scan
 
-// The sidebar's step receipts. The only persistent UI state the desk adds: what the reader picked
-// at each step. Every value here is derivable from what the flow already passes between screens; we
-// keep it in one place so the pinned sidebar can show it on every screen. Reset on restart.
-let receipt = { family: '', move: '', checks: '' };
-const resetReceipt = () => { receipt = { family: '', move: '', checks: '' }; };
+// The step receipts: what the reader picked at each step, shown in the footing. Reset on restart.
+let receipt = { family: '', move: '', checks: '', go: [] };   // go[i] reopens step i
+const resetReceipt = () => { receipt = { family: '', move: '', checks: '', go: [renderFamilyPick] }; };
+
+// Every answer the reader has given about this argument, per checks screen, so going back never costs
+// them their work. Cleared when they start on a new argument.
+let kept = {};
+const answersFor = (screen, first = {}) => (kept[screen] ??= first);
 
 // ---------- bootstrap ----------
 boot();
@@ -77,93 +77,89 @@ const familyName = (id) => DATA.familyMeta[id]?.name || id;
 const article = (word) => (/^[aeiou]/i.test(word) ? 'an' : 'a');
 
 // ---------- the desk shell ----------
-// Mount a screen: build the two-pane desk (pinned sidebar + right pane), replace the app, then move
-// focus to the pane's heading. For user-initiated screen swaps this is the correct a11y pattern:
-// it tells a screen reader where it now is and drops a keyboard user at the top of the new content.
+// The page is one structure. Their argument rests on a beam across the top. Steely stands under the beam
+// and holds it. Everything the reader does happens beside him. `load` is what sits on the beam: the paste
+// box on the start screen, the quote after that, so the words never leave the place they were pasted.
+// On every screen swap focus moves to the heading, which tells a screen reader where it now is.
 // `now` is the active step index (0..3) or null on the start screen.
-function mountDesk(paneNodes, now) {
-  const pane = el('section', { className: 'pane' });
-  pane.setAttribute('role', 'main');
+// On the start screen the form on the beam is the main content, so `main` wraps the whole structure there.
+const BEAM_MARK = { gap: 'gap', confirmed: 'gap', holds: 'sound' };   // never on an undecided result
+function mountDesk(paneNodes, now, pose, load) {
+  const pane = el(load ? 'div' : 'main', { className: 'pane' });
   for (const nd of paneNodes) if (nd) pane.append(nd);
-  const desk = el('div', { className: 'desk' }, buildRail(now), pane);
+
+  const brand = el('div', { className: 'brand' },
+    el('div', { className: 'brand-mark', textContent: 'Steelman' }),
+    el('div', { className: 'brand-tag', textContent: 'A fair reading' }));
+  // Narrow screens hide the footing (CSS), so the step count and "Start over" move up here.
+  if (now != null) brand.append(el('div', { className: 'brand-step', textContent: `step ${now + 1} / 4` }), startOver());
+
+  const beam = el('div', { className: 'beam', 'aria-hidden': 'true' });
+  const mark = BEAM_MARK[pose];
+  if (mark) beam.append(el('div', { className: 'frame' }, el('span', { className: `beam-mark beam-mark--${mark}` })));
+
+  const on = el('div', { className: 'load' });
+  on.append(...(load || (argument ? [railArgument(argument)] : [])));
+  const over = el(load ? 'div' : 'header', { className: 'overhead' }, el('div', { className: 'frame' }, brand, on), beam);
+  const under = el('div', { className: 'under frame' },
+    el('aside', { className: 'stand', 'aria-label': 'Your progress' }, steelyNode(pose), footing(now)), pane);
+  const desk = el(load ? 'main' : 'div', { className: 'desk' + (load ? ' desk--start' : '') }, over, under);
   app.replaceChildren(desk);
-  const heading = pane.querySelector('h1');
+  sized.disconnect();
+  sized.observe(over);
+  scrollTo(0, 0);
+  const heading = desk.querySelector('h1');
   if (heading) {
     if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1');
-    heading.focus({ preventScroll: false });
+    heading.focus({ preventScroll: true });
   }
 }
+
+// He stays under the beam while a long page scrolls, so the page needs to know how tall the overhead is.
+const sized = new ResizeObserver(([e]) => document.documentElement.style.setProperty('--over', `${e.target.offsetHeight}px`));
 
 const STEP_LABELS = ['Where to look', 'Which move', 'Two checks', 'The verdict'];
 
-// The pinned sidebar: brand block, the argument as an italic Fraunces quote (once pasted), then the
-// step receipts and a quiet "start over". On the start screen (now === null, no argument) it shows
-// only the brand block: a placeholder here confused first-time readers, so there isn't one.
-function buildRail(now) {
-  const rail = el('aside', { className: 'rail' });
-  rail.setAttribute('aria-label', 'The argument and your progress');
-
-  const brand = el('div', { className: 'rail-brand' },
-    el('div', { className: 'rail-mark', textContent: 'Steelman' }),
-    el('div', { className: 'rail-tag', textContent: 'A fair reading' }),
-  );
-  // A compact "step N / 4" counter, shown only on mobile (CSS) where the receipt list is hidden.
-  if (argument && now != null) {
-    brand.append(el('div', { className: 'rail-step', textContent: `step ${now + 1} / 4` }));
-  }
-  rail.append(brand);
-
-  if (argument) {
-    rail.append(railArgument(argument));
-    rail.append(el('div', { className: 'rail-note',
-      textContent: 'The argument, exactly as you pasted it. It stays here the whole time.' }));
-  }
-
-  // Receipts + start-over live at the bottom, above a hairline rule.
-  const foot = el('div', { className: 'rail-foot' });
-  if (argument) {
-    const values = [receipt.family, receipt.move, receipt.checks, ''];
-    for (let i = 0; i < 4; i++) {
-      const value = values[i] || '';
-      const isNow = i === now;
-      const done = !!value && i < now;
-      const row = el('div', { className: 'receipt' + (isNow ? ' is-now' : '') + (done ? ' is-done' : '') });
-      if (!(isNow || done || value)) row.classList.add('is-future');
-      row.append(el('span', { className: 'receipt-num', textContent: done ? '✓' : '0' + (i + 1),
-        'aria-hidden': 'true' }));
-      row.append(el('span', { className: 'receipt-label', textContent: STEP_LABELS[i] }));
-      const valText = isNow && !value ? 'now' : value;
-      if (valText) {
-        row.append(el('span', { className: 'receipt-value' + (isNow && !value ? ' is-now-tag' : ''),
-          textContent: valText }));
-      }
-      foot.append(row);
+// The footing: the reader's own answers, stacked under his feet as they are given. A finished step is a
+// button that reopens it.
+function footing(now) {
+  const foot = el('div', { className: 'footing' });
+  const values = [receipt.family, receipt.move, receipt.checks, ''];
+  STEP_LABELS.forEach((label, i) => {
+    const value = now == null ? '' : values[i], isNow = i === now;
+    const go = !!value && i < now && receipt.go[i];
+    const row = el(go ? 'button' : 'div', { className: 'course' + (isNow ? ' is-now' : go ? ' is-done' : ' is-future') },
+      el('span', { className: 'course-num', textContent: go ? '✓' : i + 1, 'aria-hidden': 'true' }),
+      el('span', { className: 'course-label', textContent: label }),
+      el('span', { className: 'course-value', textContent: isNow ? 'now' : value || '' }));
+    if (go) {
+      row.type = 'button';
+      row.setAttribute('aria-label', `${label}: ${value}. Change this`);
+      row.onclick = go;
     }
-    const over = el('button', { className: 'rail-restart link', type: 'button',
-      textContent: '↺ Start over', 'aria-label': 'Start over',
-      onclick: () => { argument = ''; resetReceipt(); renderStart(); } });
-    foot.append(over);
-  } else {
-    // Start screen: the four steps sit dim and unnumbered-into-the-future so the desk reads as a plan.
-    for (let i = 0; i < 4; i++) {
-      const row = el('div', { className: 'receipt is-future' },
-        el('span', { className: 'receipt-num', textContent: '0' + (i + 1), 'aria-hidden': 'true' }),
-        el('span', { className: 'receipt-label', textContent: STEP_LABELS[i] }),
-      );
-      foot.append(row);
-    }
-  }
-  rail.append(foot);
-  return rail;
+    foot.append(row);
+  });
+  if (now != null) foot.append(startOver());
+  return foot;
+}
+const startOver = () => el('button', { className: 'link restart', type: 'button', textContent: '↺ Start over',
+  'aria-label': 'Start over', onclick: () => { argument = ''; renderStart(); } });
+
+// Decorative: the copy already says everything he does.
+function steelyNode(pose) {
+  const host = el('div', { className: 'steely', 'aria-hidden': 'true' });
+  mountSteely(host, pose);
+  return host;
 }
 
-// The pinned argument as an italic Fraunces quote. A long paste must not push the receipts off the
-// bottom of the rail, so clamp it to ~8 lines and offer a "Show full argument" toggle. Long unbroken
-// tokens (URLs) wrap rather than overflow sideways.
+// The argument as an italic Fraunces quote. A long paste must not push the choices off the screen, so
+// clamp it to two lines and offer a "Show full argument" toggle. Unfolded, it scrolls inside itself (CSS)
+// so it always opens where the reader is. Long unbroken tokens (URLs) wrap rather than overflow sideways.
 function railArgument(text) {
   const wrap = el('div', { className: 'rail-quote-wrap' });
   const quote = el('blockquote', { className: 'rail-quote clamped', textContent: `“${text}”` });
-  wrap.append(quote);
+  const note = el('div', { className: 'rail-note' }, el('span', { textContent: 'Exactly as you pasted it.' }));
+  wrap.append(quote, note);
   requestAnimationFrame(() => {
     if (quote.scrollHeight - quote.clientHeight <= 4) {
       quote.classList.remove('clamped');   // short paste: no clamp, no toggle
@@ -176,8 +172,10 @@ function railArgument(text) {
       const open = quote.classList.toggle('open');
       btn.setAttribute('aria-expanded', String(open));
       btn.textContent = open ? 'Show less' : 'Show full argument';
+      quote.scrollTop = 0;
+      if (open) quote.tabIndex = 0; else quote.removeAttribute('tabindex');   // so arrow keys can scroll it
     };
-    wrap.append(btn);
+    note.append(btn);
   });
   return wrap;
 }
@@ -231,22 +229,43 @@ function paneFoot({ back, note, primary }) {
 // ---------- 1. paste ----------
 function renderStart() {
   resetReceipt();
+  kept = {};
   const ta = el('textarea', { id: 'arg', className: 'paste', placeholder: 'Paste what they said here…',
-    value: argument });
+    'aria-label': 'What they said', value: argument });
   const begin = el('button', { className: 'btn btn-primary', type: 'button', textContent: 'Check it →',
     'aria-label': 'Check it' });
 
+  // One of these has a weak spot and one holds up. We never say which, so trying an example does not
+  // teach anyone to expect a fault.
+  const EXAMPLES = ['We can’t trust her plan. She failed a class in college.',
+    'The store closes at nine and it’s a 20 minute drive. It’s 8:50 now, so we won’t make it.'];
   const example = el('div', { className: 'example' },
-    el('span', { className: 'example-label', textContent: 'For example, someone says' }),
-    el('span', { className: 'example-quote', textContent:
-      '“We can’t trust her plan. She failed a class in college.”' }),
-  );
+    el('span', { className: 'example-label', textContent: 'For example, someone says' }));
+  for (const text of EXAMPLES) {
+    example.append(el('p', { className: 'example-quote', textContent: `“${text}” ` },
+      el('button', { className: 'link example-use', type: 'button', textContent: 'Try this one', 'aria-label': `Try this one: ${text}`,
+        onclick: () => {
+          ta.value = text;
+          ta.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertFromPaste' }));
+          begin.focus({ preventScroll: true });
+          ta.scrollIntoView({ block: 'nearest' });
+        } })));
+  }
+  // An example must never replace the reader's own words.
+  ta.addEventListener('input', () => {
+    const own = !!ta.value.trim() && !EXAMPLES.includes(ta.value);
+    for (const b of example.querySelectorAll('.example-use')) b.hidden = own;
+  });
 
   const err = el('p', { id: 'arg-err', className: 'error', role: 'alert', hidden: true,
     textContent: 'Paste what someone said first, then check it.' });
 
-  const nodes = [
+  const load = [
     el('h1', { className: 'pane-title pane-title--hero', textContent: 'Does this point actually hold up?' }),
+    el('div', { className: 'paste-row' }, ta, begin),
+    err,
+  ];
+  const nodes = [
     el('p', { className: 'pane-intro pane-intro--wide', textContent:
       'Paste something another person said or wrote, the kind of thing you’re not sure about. ' +
       'We’ll start by assuming it’s fair, see what it gets right, and only point out a weak ' +
@@ -255,12 +274,9 @@ function renderStart() {
       'That kind of weak spot is what people call a “fallacy.” To “steelman” is to ' +
       'read someone’s point at its strongest before you judge it.' }),
     example,
-    ta,
-    err,
-    el('div', { className: 'pane-foot pane-foot--end' }, begin),
   ];
-  mountDesk(nodes, null);
-  ta.focus();
+  mountDesk(nodes, null, 'input', load);
+  ta.focus({ preventScroll: true });
 
   const clearErr = () => {
     err.hidden = true;
@@ -276,7 +292,7 @@ function renderStart() {
       ta.setAttribute('aria-invalid', 'true');
       ta.setAttribute('aria-describedby', 'arg-err');
       ta.classList.add('is-invalid');
-      ta.focus();
+      ta.focus({ preventScroll: true });
       return;
     }
     renderFamilyPick();
@@ -332,7 +348,7 @@ function renderFamilyPick() {
     pickList(rows),
     paneFoot({ note: 'We start by trusting the argument, then look for any real problem.' }),
   ];
-  mountDesk(nodes, 0);
+  mountDesk(nodes, 0, 'family');
 }
 
 // ---------- 2b. pick a family within the chosen bucket ----------
@@ -358,7 +374,7 @@ function renderBucketFamilies(bucket) {
     paneFoot({ back: { label: '← Pick a different focus', onClick: renderFamilyPick },
       note: 'We still start by trusting the argument.' }),
   ];
-  mountDesk(nodes, 0);
+  mountDesk(nodes, 0, 'family');
 }
 
 // Lightweight relevance between a checklist row and the user's pasted argument, used ONLY to break
@@ -401,6 +417,7 @@ function renderMovePick(familyId) {
   receipt.family = familyName(familyId);
   receipt.move = '';
   receipt.checks = '';
+  receipt.go = [renderFamilyPick, () => renderMovePick(familyId)];
   const fids = DATA.families[familyId];
   const { surfaced, allZero } = suggestMoves(DATA, familyId, argument);
   // When NOTHING in the argument matched a move (allZero), show ALL moves at once with honest "nothing
@@ -445,7 +462,7 @@ function renderMovePick(familyId) {
 
   nodes.push(paneFoot({ back: { label: '← Pick a different focus', onClick: renderFamilyPick },
     note: 'We still start by trusting the argument.' }));
-  mountDesk(nodes, 1);
+  mountDesk(nodes, 1, 'family');
 }
 
 // ---------- the tri-state segmented control (shared by all checks screens) ----------
@@ -480,8 +497,10 @@ function checkCard(row, choice, onChange) {
 function renderMoveConfirm(familyId, fid) {
   const f = DATA.fallacies[fid];
   receipt.move = f.pick_label;
+  receipt.checks = '';
+  receipt.go = [renderFamilyPick, () => renderMovePick(familyId), () => renderMoveConfirm(familyId, fid)];
   const tells = DATA.tells[fid] || [];
-  const choice = {};   // qid -> 'has' | 'lacks' | 'na'
+  const choice = answersFor(`move ${familyId} ${fid}`);   // qid -> 'has' | 'lacks' | 'na'
 
   const list = el('div', { className: 'checks' });
   for (const t of tells) list.append(checkCard({ qid: t.qid, text: t.text }, choice));
@@ -503,7 +522,7 @@ function renderMoveConfirm(familyId, fid) {
     paneFoot({ back: { label: '← Other moves', onClick: () => renderMovePick(familyId) },
       primary: { label: 'See the result →', onClick: see } }),
   ];
-  mountDesk(nodes, 2);
+  mountDesk(nodes, 2, 'checklist');
 }
 
 // Shown when the user picked a move but didn't mark a "no" on any of its checks: the move probably
@@ -525,7 +544,7 @@ function renderMoveMiss(familyId, fid) {
       return g;
     })(),
   ];
-  mountDesk(nodes, 1);
+  mountDesk(nodes, 1, 'family');
 }
 
 // "Make sure": from the inconclusive-lean screen, the user zooms in on ONE close candidate to settle
@@ -535,12 +554,13 @@ function renderMoveMiss(familyId, fid) {
 function renderMakeSure(familyId, fid, priorDenied = [], leanBack = null) {
   const f = DATA.fallacies[fid];
   const tells = DATA.tells[fid] || [];
-  const priorSet = new Set(priorDenied.filter((q) => tells.some((t) => t.qid === q)));
-  const choice = {};
-  for (const q of priorSet) choice[q] = 'lacks';   // carry forward the denial that made it a candidate
+  const prior = priorDenied.filter((q) => tells.some((t) => t.qid === q));
+  // carry forward the denial that made it a candidate
+  const choice = answersFor(`sure ${familyId} ${fid} ${prior}`, Object.fromEntries(prior.map((q) => [q, 'lacks'])));
 
   const savedReceipt = { ...receipt };
   receipt.move = f.pick_label || f.name;
+  receipt.go = [renderFamilyPick, () => renderChecklist(familyId), () => renderMakeSure(familyId, fid, priorDenied, leanBack)];
 
   const list = el('div', { className: 'checks' });
   for (const t of tells) list.append(checkCard({ qid: t.qid, text: t.text }, choice));
@@ -564,7 +584,7 @@ function renderMakeSure(familyId, fid, priorDenied = [], leanBack = null) {
     paneFoot({ back: { label: '← Back', onClick: back },
       primary: { label: 'See the result →', onClick: see } }),
   ];
-  mountDesk(nodes, 2);
+  mountDesk(nodes, 2, 'checklist');
 }
 
 // ---------- 3. the positive-first virtue checklist (classic path) ----------
@@ -575,8 +595,9 @@ function renderChecklist(familyId) {
   if (hasMoveContent) return renderMovePick(familyId);
 
   receipt.family = familyName(familyId);
-  receipt.move = 'Direct checks';
+  receipt.move = 'not needed';
   receipt.checks = '';
+  receipt.go = [renderFamilyPick, null, () => renderChecklist(familyId)];
 
   // Collect every tell for the family's fallacies, de-duplicated by question id. Carry each tell's
   // diagnostic weight so we can lead with the most telling questions.
@@ -598,7 +619,7 @@ function renderChecklist(familyId) {
 
   const LEAD = 4;
   const willFold = rows.length > 6;       // <=6 isn't a wall; show all
-  const choice = {};
+  const choice = answersFor(`family ${familyId}`);
 
   const lead = willFold ? rows.slice(0, LEAD) : rows;
   const folded = willFold ? rows.slice(LEAD) : [];
@@ -627,6 +648,7 @@ function renderChecklist(familyId) {
       toggle.textContent = open ? '− Show fewer' : label();
     };
     nodes.push(toggle, more);
+    if (folded.some((r) => choice[r.qid])) toggle.click();   // coming back: show the answers already given
   }
 
   const see = () => {
@@ -636,7 +658,7 @@ function renderChecklist(familyId) {
   };
   nodes.push(paneFoot({ back: { label: '← Pick a different focus', onClick: renderFamilyPick },
     primary: { label: 'See the result →', onClick: see } }));
-  mountDesk(nodes, 2);
+  mountDesk(nodes, 2, 'checklist');
 }
 
 // ---------- 4. verdicts (tentative + teaching) ----------
@@ -806,7 +828,7 @@ function renderAccuse(result, marked = {}, familyId = null) {
   actions.append(yes, no);
   nodes.push(actions);
 
-  mountDesk(nodes, 3);
+  mountDesk(nodes, 3, 'gap');
 }
 
 function renderConfirmed(f) {
@@ -822,7 +844,7 @@ function renderConfirmed(f) {
       'generous one, and the whole point here.' }),
     restartRow(),
   ];
-  mountDesk(nodes, 3);
+  mountDesk(nodes, 3, 'confirmed');
 }
 
 function renderInconclusive(result, marked = {}, familyId = null) {
@@ -874,7 +896,7 @@ function renderInconclusive(result, marked = {}, familyId = null) {
   }
 
   nodes.push(restartRow());
-  mountDesk(nodes, 3);
+  mountDesk(nodes, 3, 'unsure');
 }
 
 // mode: 'earned' (user affirmed virtues -> positively justified), 'checked' (inspected a family,
@@ -925,7 +947,7 @@ function renderValid(mode, marked = {}, result = null, familyId = null) {
   }
   nodes.push(el('p', { className: 'pane-body pane-body--muted', textContent: c.muted }));
   nodes.push(restartRow());
-  mountDesk(nodes, 3);
+  mountDesk(nodes, 3, mode === 'earned' ? 'holds' : 'easy');
 }
 
 function renderCynic(why, rejectedFallacy) {
@@ -941,13 +963,13 @@ function renderCynic(why, rejectedFallacy) {
       'Checking was worth doing. Nothing here needs you to back down.' }),
     restartRow(),
   ];
-  mountDesk(nodes, 3);
+  mountDesk(nodes, 3, 'easy');
 }
 
 function restartRow() {
   const row = el('div', { className: 'pane-foot pane-foot--end' });
   row.append(el('button', { className: 'btn btn-primary', type: 'button', textContent: 'Examine another →',
-    'aria-label': 'Examine another', onclick: () => { argument = ''; resetReceipt(); renderStart(); } }));
+    'aria-label': 'Examine another', onclick: () => { argument = ''; renderStart(); } }));
   return row;
 }
 
@@ -956,5 +978,5 @@ function renderLoadError(err) {
     ...paneHead('Couldn’t start', 'Steelman', ''),
     el('p', { className: 'error', textContent: err.message || String(err) }),
   ];
-  mountDesk(nodes, null);
+  mountDesk(nodes, null, 'oops');
 }
