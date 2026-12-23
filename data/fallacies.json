@@ -8,7 +8,7 @@
       "family": "against_the_person",
       "short": "Responding to who made a claim, their character, motive, or past, rather than to the claim itself.",
       "teaching": "Ad hominem answers a claim by talking about the person who made it, focusing on their character, motives, or history, instead of the reasoning. A person's flaws can be real and still leave their actual point standing or falling on its own merits, so the two need to be weighed separately.",
-      "confirm_check": "Is the speaker's character, motive, or past being used IN PLACE OF engaging with the claim they actually made?",
+      "confirm_check": "Is the speaker’s character, motive, or past being used instead of engaging with the claim they actually made?",
       "pick_label": "Attacks who you are, not what you said",
       "pick_example": "They tear into your character instead of answering your point. Like: you raise a real concern at work, and they snap back \"you're just a bitter person, that's why you said that.\"",
       "cues": [
@@ -49,7 +49,7 @@
       "family": "against_the_person",
       "short": "Refuting a distorted, weaker version of the claim instead of the one actually made.",
       "teaching": "A strawman swaps the other side's real claim for an exaggerated or oversimplified version, then knocks that down instead. The original point may still stand; only the easier substitute was beaten. People often restate a view this way by accident when they disagree with it.",
-      "confirm_check": "Re-read the rebuttal: is it answering the claim as it was actually made, or a weaker/exaggerated version of it?",
+      "confirm_check": "Does the rebuttal answer a weaker or exaggerated version of the claim, rather than the one actually made?",
       "pick_label": "Twists your point into an easier one to beat",
       "pick_example": "They swap what you said for a wilder version, then knock that down. Like: you say \"let's slow down on the budget,\" and they reply \"so you want us to do nothing and go broke.\"",
       "cues": [
@@ -271,7 +271,7 @@
       "family": "emotional_appeal",
       "short": "Using a strong feeling (fear, pity, anger) in place of reasons to support the conclusion.",
       "teaching": "An appeal to emotion leans on how something makes you feel, whether afraid, sympathetic, or outraged, rather than on whether the conclusion is actually true. Feelings can be a fair part of a case; this only goes wrong when the feeling is offered as the reason itself, standing in for evidence that the claim holds.",
-      "confirm_check": "Take away the emotional pull (the fear, pity, or anger): is there still a reason left that supports the conclusion, or was the feeling doing the work in place of evidence?",
+      "confirm_check": "Is the feeling (the fear, pity, or anger) doing the work, so that without it no real reason is left?",
       "pick_label": "Guilts or stirs you up instead of giving a reason",
       "pick_example": "They lean on making you feel guilty or worked up, and treat that feeling as the whole case. Like: \"if you really cared about this town you would just say yes.\"",
       "cues": [
@@ -457,7 +457,7 @@
       "family": "presumption",
       "short": "Concluding a claim is false because one personally can't imagine how it could be true.",
       "teaching": "An argument from incredulity treats \"I can't see how this could be true\" as if it settled that it isn't. But the limit being reached is the speaker's own knowledge or imagination, not the claim's plausibility. It is reasonable to ask for an explanation; this only goes wrong when not understanding how is taken as proof of not so.",
-      "confirm_check": "Is the claim being rejected because no one could show it's true, or just because the speaker personally can't see or imagine how it could be?",
+      "confirm_check": "Is the claim being rejected mainly because the speaker can’t see or imagine how it could be true?",
       "pick_label": "Can't picture it, so they call it false",
       "pick_example": "They cannot imagine how it could work, so they decide it is not real. Like: \"no way the trick is real, I just don't see how anyone could pull that off.\"",
       "cues": [
@@ -571,7 +571,7 @@
       "family": "deflection",
       "short": "Diverts attention to a different, irrelevant topic instead of addressing the point at hand.",
       "teaching": "A red herring drops in a tangent that pulls focus away from the actual question being discussed. It is NOT a red herring if the new point is genuinely relevant background or context that helps settle the original question.",
-      "confirm_check": "Does the response engage the topic that was on the table, rather than swapping in a different one?",
+      "confirm_check": "Does the response swap in a different topic, rather than engaging the one that was on the table?",
       "pick_label": "Brings up something off-topic",
       "pick_example": "They drag in an unrelated thing to pull attention away. Like: you ask about the budget, they start talking about the parking lot.",
       "cues": [
@@ -607,7 +607,7 @@
       "family": "deflection",
       "short": "Deflects a criticism by raising a separate grievance instead of answering it.",
       "teaching": "Whataboutism meets a charge with a counter-charge (\"but what about...\") rather than responding to the original criticism. It is NOT this when the comparison is offered to expose an inconsistent standard being applied and the original criticism is still addressed.",
-      "confirm_check": "Is the original criticism answered, rather than parried by pointing at someone else's faults?",
+      "confirm_check": "Is the original criticism parried by pointing at someone else’s faults, rather than answered?",
       "pick_label": "Fires it back at you instead of answering",
       "pick_example": "Hit with a criticism, they answer \"well what about YOU\" instead of replying. Like: \"you were late\" answered with \"well you are always late too.\"",
       "cues": [
@@ -642,7 +642,7 @@
       "family": "deflection",
       "short": "Raises the standard of proof once the originally demanded evidence has been provided.",
       "teaching": "Moving the goalposts means changing the criterion for being convinced after that criterion has already been met. It is NOT this when the new demand was always part of the original standard, or when genuinely new information fairly reopens the question.",
-      "confirm_check": "Does the standard of evidence stay fixed once it has been satisfied, rather than being raised to a new one?",
+      "confirm_check": "Was the standard of evidence raised once it had been met, rather than staying fixed?",
       "pick_label": "Keeps raising the bar",
       "pick_example": "You give what they asked for, and they just demand more. Like: show one study, then they want ten, then they want different ten.",
       "cues": [
@@ -679,7 +679,7 @@
       "family": "deflection",
       "short": "Draws a conclusion that simply does not follow from the reasons given.",
       "teaching": "A non sequitur is a leap where the stated reasons provide no logical support for the conclusion drawn. It is NOT this when there is a real inferential link, even an implicit or probabilistic one, connecting the reasons to the conclusion.",
-      "confirm_check": "Do the reasons given actually lead to the conclusion drawn?",
+      "confirm_check": "Do the reasons given fail to lead to the conclusion drawn?",
       "pick_label": "The conclusion does not follow",
       "pick_example": "Their reason and their point do not connect at all. Like: \"she is tall, so she will be a great manager.\"",
       "cues": [
@@ -713,7 +713,7 @@
       "family": "emotional_appeal",
       "short": "Pressing a conclusion by raising alarm about a scary outcome instead of showing it's likely or true.",
       "teaching": "An appeal to fear drives you toward a conclusion by stressing how frightening some outcome would be, rather than showing the outcome is actually likely or that the claim is true. Warning about a real, well-supported danger is perfectly legitimate; it only goes wrong when the scare is offered in place of evidence that the threat is real and sized to the facts.",
-      "confirm_check": "Set the frightening prospect aside: is there evidence the threat is real and likely, or was the alarm itself doing the persuading?",
+      "confirm_check": "Is the alarm itself doing the persuading, without evidence that the threat is real and likely?",
       "pick_label": "Scares you into agreeing",
       "pick_example": "They paint a terrifying outcome to push you, without showing it would actually happen. Like: \"vote no or your kids end up on the street.\"",
       "cues": [
@@ -749,7 +749,7 @@
       "family": "emotional_appeal",
       "short": "Urging a conclusion by stirring sympathy for someone's hardship rather than showing the claim is right.",
       "teaching": "An appeal to pity asks you to accept a conclusion because of the sympathy you feel for someone's suffering or hardship, rather than because the hardship bears on whether the claim is true or the decision is right. When the hardship is genuinely relevant, say when deciding what help someone needs, compassion is the point and no fallacy occurs; it only goes wrong when sympathy stands in for reasons the conclusion actually follows.",
-      "confirm_check": "Set the sympathy aside: does the person's hardship actually bear on the conclusion, or was pity carrying it?",
+      "confirm_check": "Is sympathy carrying the conclusion, when the person’s hardship doesn’t actually bear on it?",
       "pick_label": "Wins you over with a sob story",
       "pick_example": "They lean on how hard they have it so you will agree, even when it has nothing to do with the point. Like: \"give me the grade, I have been through so much.\"",
       "cues": [
@@ -785,7 +785,7 @@
       "family": "emotional_appeal",
       "short": "Treating a position as refuted by mocking it or making it look absurd, instead of answering it.",
       "teaching": "An appeal to ridicule (the 'horse laugh') tries to defeat a position by mocking it or painting it as laughably absurd, rather than giving a reason it's wrong. A claim can be made to sound ridiculous and still be true. Humor that illustrates a real, separately-stated flaw is fine; it only goes wrong when the laugh is offered in place of an actual rebuttal.",
-      "confirm_check": "Strip out the mockery: is there an actual reason the position is wrong, or was making it look absurd the whole reply?",
+      "confirm_check": "Is making the position look absurd the whole reply, with no actual reason given that it’s wrong?",
       "pick_label": "Laughs it off instead of answering",
       "pick_example": "They make your point sound silly so nobody takes it seriously, instead of saying why it is wrong. Like: \"so you think the earth is flat too, ha.\"",
       "cues": [
@@ -819,7 +819,7 @@
       "family": "emotional_appeal",
       "short": "Winning agreement by stirring resentment or a wish to see someone get their comeuppance.",
       "teaching": "An appeal to spite uses ill-will, the satisfaction of seeing a disliked person or group lose, suffer, or be denied, as the reason to back a conclusion, rather than reasons the conclusion is actually right. Noting that someone has behaved badly can be fair when their conduct is genuinely the matter at issue; it only goes wrong when the pull of resentment, not evidence, is what carries the claim.",
-      "confirm_check": "Set the resentment aside: is there a reason the conclusion is right, or was the wish to see someone lose carrying it?",
+      "confirm_check": "Is the wish to see someone lose carrying the conclusion, with no real reason given that it’s right?",
       "pick_label": "Plays on your grudge against someone",
       "pick_example": "They stir up your dislike of a person so you side against them, not because of any real reason. Like: \"you hate him anyway, so vote against his plan.\"",
       "cues": [
@@ -1362,7 +1362,7 @@
       "family": "comparison",
       "short": "Drawing a conclusion from a comparison resting on too few or only surface-level shared traits.",
       "teaching": "A weak analogy argues that because two things are alike in some way, what is true of one must be true of the other, but the likenesses it points to are too few or too shallow to carry that weight. Analogies are a fair and useful way to reason. It is not this fallacy when the cases line up in the ways that actually matter and the shared traits are substantial.",
-      "confirm_check": "Are the similarities the comparison rests on substantial and relevant to the conclusion, rather than few or surface-level?",
+      "confirm_check": "Are the similarities the comparison rests on few or surface-level, rather than ones that matter to the conclusion?",
       "pick_label": "Leans on a surface resemblance",
       "pick_example": "They tie two things together over a thin, surface likeness and act like that settles it. Like: \"a company is just like a family, so the boss should make all the calls.\"",
       "cues": [
@@ -1397,7 +1397,7 @@
       "family": "comparison",
       "short": "A comparison that breaks down because the two things differ in the respect the conclusion depends on.",
       "teaching": "A false analogy treats two cases as parallel while ignoring a difference between them that is decisive for the point being made. The comparison can be apt in other ways and still fail here, because the one respect that matters is where they part. It is not this fallacy when the cases really are alike in the relevant respect, or when the difference raised has no bearing on the conclusion.",
-      "confirm_check": "Are the two things alike in the one respect the conclusion actually depends on, with no decisive difference being glossed over?",
+      "confirm_check": "Do the two things differ in the one respect the conclusion actually depends on?",
       "pick_label": "Ignores the one difference that matters",
       "pick_example": "The comparison fits in most ways but falls apart on the exact thing the point hangs on. Like: \"a car needs an oil change, so your body needs a yearly detox.\"",
       "cues": [
@@ -1432,7 +1432,7 @@
       "family": "comparison",
       "short": "Comparing two things as if on a common measure when they share no yardstick or category.",
       "teaching": "An apples-to-oranges comparison lines up two things as equivalent when they belong to different categories or are measured by different yardsticks, so the comparison has no common footing. The point is not that the things are merely different, since all comparisons involve different things, but that there is no shared standard on which putting them side by side makes sense. It is fine when a genuine common measure such as cost, risk, or effect actually does apply to both.",
-      "confirm_check": "Are the two things measured on a single shared standard that genuinely applies to both, rather than lined up across different categories?",
+      "confirm_check": "Are the two things being compared across different categories, without one shared standard that fits both?",
       "pick_label": "Stacks up two things with no shared measuring stick",
       "pick_example": "They line two things up as equal when there is no common ruler that fits both. Like: \"this song got more streams than that movie made at the box office, so the song is the bigger hit.\"",
       "cues": [
@@ -1468,7 +1468,7 @@
       "family": "ambiguity",
       "short": "A single key word is used in two different senses across the argument, so the conclusion only seems to follow.",
       "teaching": "Equivocation lets one word carry one meaning in a premise and a different meaning in the conclusion, so the pieces appear to connect when they actually don't. It is not this fallacy when a word keeps the same sense throughout, or when a writer is openly using wordplay for humor rather than to prove a point.",
-      "confirm_check": "Does a key word keep one consistent meaning from premise to conclusion, rather than switching senses?"
+      "confirm_check": "Does a key word switch meaning between the reasons and the conclusion?"
     },
     {
       "id": "amphiboly",
@@ -1477,7 +1477,7 @@
       "family": "ambiguity",
       "short": "The argument trades on a sentence whose grammar or structure makes it mean two different things.",
       "teaching": "Amphiboly arises when the wording or sentence structure, not a single word, can be read two ways, and the argument leans on the reading that helps it. It is not this fallacy when the phrasing has only one natural reading, or when an ambiguous line is flagged and the intended meaning is made clear before any conclusion is drawn.",
-      "confirm_check": "Is the sentence the argument relies on structured so it can only be read one way, rather than two?"
+      "confirm_check": "Can the sentence the argument relies on be read two ways, with the argument leaning on the wrong one?"
     },
     {
       "id": "accent",
@@ -1486,7 +1486,7 @@
       "family": "ambiguity",
       "short": "The meaning is changed by where the stress, emphasis, or selective quoting falls, not by the words themselves.",
       "teaching": "The fallacy of accent shifts what a statement means by stressing certain words, or by quoting a fragment out of context, so a different message is read than was meant. It is not this fallacy when the emphasis matches the speaker's plain intent, or when a quote is given in enough context that its original sense is preserved.",
-      "confirm_check": "Does the emphasis or quoting preserve the statement's original meaning, rather than tilting it toward a different one?"
+      "confirm_check": "Does the emphasis or quoting tilt the statement away from its original meaning?"
     },
     {
       "id": "definist",
@@ -1495,7 +1495,7 @@
       "family": "ambiguity",
       "short": "A term is defined in a slanted, self-serving way so the conclusion is built into the wording.",
       "teaching": "The definist fallacy defines a key term in a loaded or non-standard way that quietly settles the dispute, so disagreeing seems to mean misusing the word. It is not this fallacy when a definition is stipulated openly and fairly for clarity, or when the chosen meaning genuinely matches how the term is ordinarily understood.",
-      "confirm_check": "Is the key term defined in a fair, ordinary way, rather than one crafted to make the conclusion automatic?"
+      "confirm_check": "Is the key term defined in a way crafted to make the conclusion automatic, rather than in its ordinary sense?"
     },
     {
       "id": "composition",
