@@ -30,19 +30,53 @@ let DATA = null;       // loaded bank (incl. families, familyMeta, familyCues, t
 let argument = '';     // the pasted argument, for reference + cue scan
 
 // The step receipts: what the reader picked at each step, shown in the footing. Reset on restart.
-let receipt = { family: '', move: '', checks: '', go: [] };   // go[i] reopens step i
-const resetReceipt = () => { receipt = { family: '', move: '', checks: '', go: [renderFamilyPick] }; };
+let receipt = { family: '', move: '', checks: '', go: [] };   // go[i] is the screen that reopens step i
+const resetReceipt = () => { receipt = { family: '', move: '', checks: '', go: [['pick']] }; };
 
 // Every answer the reader has given about this argument, one set per family: qid -> 'has' | 'lacks' | 'na'.
-// Going back never costs them their work, and no screen can forget what they said on another. Cleared when
-// they start on a new argument.
-let kept = {};
+// Going back never costs them their work, and no screen can forget what they said on another. `keptFor` is
+// the argument they belong to.
+let kept = {}, keptFor = null;
 const answersFor = (familyId) => (kept[familyId] ??= {});
 const qidsOf = (fids) => [...new Set(fids.flatMap((f) => (DATA.tells[f] || []).map((t) => t.qid)))];
 const tally = (familyId, qids) => {
   const choice = answersFor(familyId), given = (kind) => qids.filter((q) => choice[q] === kind);
   return { affirmed: given('has'), denied: given('lacks'), answered: qids.some((q) => choice[q]) };
 };
+
+// ---------- where the reader is ----------
+// Every screen is a name and plain arguments, so the browser's own history can hold it. Back, Forward and
+// refresh then just work. Everything stays in this tab's history: nothing is sent, and nothing is in the URL.
+const SCREENS = {
+  start: renderStart, pick: renderFamilyPick, bucket: renderBucketFamilies, moves: renderMovePick,
+  move: renderMoveConfirm, miss: renderMoveMiss, sure: renderMakeSure, checks: renderChecklist,
+  verdict: renderVerdict, confirmed: renderConfirmed, notThat: renderNotThat, cleared: renderCleared,
+};
+const RESULTS = ['miss', 'verdict', 'confirmed', 'notThat', 'cleared'];
+// Browsers refuse a save that is too big or one of too many (Safari allows 100 in 30 seconds). Losing the way
+// back is better than losing the screen, so a refused save is let go.
+const save = (how, state) => { try { history[how](state, ''); } catch (err) { console.warn('Could not save your place:', err); } };
+function go(name, ...args) {
+  clearTimeout(typing);
+  save('pushState', { screen: name, args, argument, receipt, kept });
+  SCREENS[name](...args);
+}
+// Keep this screen's entry up to date as the reader types or answers. Typing saves when it pauses.
+let typing = 0;
+const saveHere = (more) => save('replaceState', { ...history.state, kept, ...more });
+function restore(s) {
+  argument = s.argument;
+  receipt = s.receipt;
+  if (s.screen !== 'start') {
+    // The newest answers win, except on a result, which must sit beside the answers it came from.
+    if (s.argument !== keptFor) kept = s.kept;
+    else kept = RESULTS.includes(s.screen) ? { ...kept, ...s.kept } : { ...s.kept, ...kept };
+    keptFor = s.argument;
+  }
+  SCREENS[s.screen](...s.args);
+}
+addEventListener('popstate', (e) => { clearTimeout(typing); if (DATA && e.state?.screen) restore(e.state); });
+const startFresh = () => { argument = ''; kept = {}; keptFor = null; go('start'); };
 
 // ---------- bootstrap ----------
 boot();
@@ -56,6 +90,11 @@ async function boot() {
     ]);
     DATA = loadData(fallacies, questions, null, families);
     if (DATA.warnings?.length) console.warn('validateBank warnings:', DATA.warnings);
+    try {
+      if (history.state?.screen) return restore(history.state);   // a refresh: pick up where they were
+    } catch (err) { console.warn('Could not pick up where you were:', err); }   // saved by an older version
+    argument = '';
+    history.replaceState({ screen: 'start', args: [], argument, receipt, kept: {} }, '');
     renderStart();
   } catch (err) {
     renderLoadError(err);
@@ -137,16 +176,16 @@ function footing(now) {
   const values = [receipt.family, receipt.move, receipt.checks, ''];
   STEP_LABELS.forEach((label, i) => {
     const value = now == null ? '' : values[i], isNow = i === now;
-    const go = !!value && i < now && receipt.go[i];
-    const row = el(go ? 'button' : 'div', { className: 'course' + (isNow ? ' is-now' : go ? ' is-done' : ' is-future') },
-      el('span', { className: 'course-num', textContent: go ? '✓' : i + 1, 'aria-hidden': 'true' }),
+    const to = !!value && i < now && receipt.go[i];
+    const row = el(to ? 'button' : 'div', { className: 'course' + (isNow ? ' is-now' : to ? ' is-done' : ' is-future') },
+      el('span', { className: 'course-num', textContent: to ? '✓' : i + 1, 'aria-hidden': 'true' }),
       el('span', { className: 'course-label', textContent: label }),
       el('span', { className: 'course-value', textContent: isNow ? 'now' : value || '' }));
     if (isNow) row.setAttribute('aria-current', 'step');
-    if (go) {
+    if (to) {
       row.type = 'button';
       row.setAttribute('aria-label', `${label}: ${value}. Change this`);
-      row.onclick = go;
+      row.onclick = () => go(...to);
     }
     foot.append(row);
   });
@@ -154,7 +193,7 @@ function footing(now) {
   return foot;
 }
 const startOver = () => el('button', { className: 'link restart', type: 'button', textContent: '↺ Start over',
-  'aria-label': 'Start over', onclick: () => { argument = ''; renderStart(); } });
+  'aria-label': 'Start over', onclick: startFresh });
 
 // Decorative: the copy already says everything he does.
 function steelyNode(pose) {
@@ -240,7 +279,6 @@ function paneFoot({ back, note, primary }) {
 // ---------- 1. paste ----------
 function renderStart() {
   resetReceipt();
-  kept = {};
   const ta = el('textarea', { id: 'arg', className: 'paste', placeholder: 'Paste what they said here…',
     'aria-label': 'What they said', value: argument });
   const begin = el('button', { className: 'btn btn-primary', type: 'button', textContent: 'Check it →',
@@ -295,7 +333,7 @@ function renderStart() {
     ta.removeAttribute('aria-describedby');
     ta.classList.remove('is-invalid');
   };
-  ta.addEventListener('input', clearErr);
+  ta.addEventListener('input', () => { clearErr(); clearTimeout(typing); typing = setTimeout(() => saveHere({ argument: ta.value }), 400); });
 
   begin.onclick = () => {
     argument = ta.value.trim();
@@ -307,7 +345,9 @@ function renderStart() {
       ta.focus({ preventScroll: true });
       return;
     }
-    renderFamilyPick();
+    saveHere({ argument });
+    if (argument !== keptFor) { kept = {}; keptFor = argument; }   // same words, same answers
+    go('pick');
   };
 }
 
@@ -328,7 +368,7 @@ function renderFamilyPick() {
   if (famSuggestion) {
     const meta = DATA.familyMeta[famSuggestion];
     rows.push(pickRow({ num: String(++n), kind: 'suggested', title: meta.name, sub: meta.prompt,
-      badge: '· suggested', onPick: () => renderChecklist(famSuggestion) }));
+      badge: '· suggested', onPick: () => go('checks', famSuggestion) }));
   }
 
   // The buckets (each opens its families). Only highlight the suggested bucket when there's no
@@ -342,15 +382,15 @@ function renderFamilyPick() {
       sub: meta.prompt || '', badge: highlight ? '· suggested' : '',
       onPick: () => {
         const fams = DATA.bucketFamilies[bucket] || [];
-        if (fams.length === 1) return renderChecklist(fams[0]);
-        renderBucketFamilies(bucket);
+        if (fams.length === 1) return go('checks', fams[0]);
+        go('bucket', bucket);
       } }));
   }
 
   // The goodwill escape hatch.
   rows.push(pickRow({ num: '✓', kind: 'fine', title: 'Nothing. It looks fine to me',
     sub: 'Maybe it really is fine. That happens a lot.',
-    onPick: () => renderVerdict(scoreChecklist(DATA, { familyId: 'none' }), null, {}) }));
+    onPick: () => result({ familyId: 'none' }) }));
 
   const nodes = [
     ...paneHead('Where to look', 'What feels wrong about it, if anything?',
@@ -377,13 +417,13 @@ function renderBucketFamilies(bucket) {
     const meta = DATA.familyMeta[fam];
     const hl = fam === famSuggestion;
     return pickRow({ num: String(i + 1), kind: hl ? 'suggested' : '', title: meta.name, sub: meta.prompt,
-      badge: hl ? '· suggested' : '', onPick: () => renderChecklist(fam) });
+      badge: hl ? '· suggested' : '', onPick: () => go('checks', fam) });
   });
 
   const nodes = [
     ...paneHead(bm[bucket]?.name || 'Narrow it down', 'Which fits best?', 'Pick the closest one.'),
     pickList(rows),
-    paneFoot({ back: { label: '← Pick a different focus', onClick: renderFamilyPick },
+    paneFoot({ back: { label: '← Pick a different focus', onClick: () => go('pick') },
       note: 'We still start by trusting the argument.' }),
   ];
   mountDesk(nodes, 0, 'family');
@@ -429,7 +469,7 @@ function renderMovePick(familyId) {
   receipt.family = familyName(familyId);
   receipt.move = '';
   receipt.checks = '';
-  receipt.go = [renderFamilyPick, () => renderMovePick(familyId)];
+  receipt.go = [['pick'], ['moves', familyId]];
   const fids = DATA.families[familyId];
   const { surfaced, allZero } = suggestMoves(DATA, familyId, argument);
   // When NOTHING in the argument matched a move (allZero), show ALL moves at once with honest "nothing
@@ -443,7 +483,7 @@ function renderMovePick(familyId) {
   const mkMove = (fid, i) => {
     const f = DATA.fallacies[fid];
     return pickRow({ num: String(i + 1), title: f.pick_label, sub: f.pick_example,
-      onPick: () => renderMoveConfirm(familyId, fid) });
+      onPick: () => go('move', familyId, fid) });
   };
 
   const list = el('div', { className: 'picker' });
@@ -472,7 +512,7 @@ function renderMovePick(familyId) {
     nodes.push(toggle, moreList);
   }
 
-  nodes.push(paneFoot({ back: { label: '← Pick a different focus', onClick: renderFamilyPick },
+  nodes.push(paneFoot({ back: { label: '← Pick a different focus', onClick: () => go('pick') },
     note: 'We still start by trusting the argument.' }));
   mountDesk(nodes, 1, 'family');
 }
@@ -489,7 +529,7 @@ function checkCard(row, choice, onChange) {
       el('span', { className: 'seg-effect', textContent: effect }));
     b.setAttribute('aria-label', `${label}, ${effect}: ${row.text}`);
     b.setAttribute('aria-pressed', 'false');
-    b.onclick = () => { choice[row.qid] = choice[row.qid] === kind ? undefined : kind; refresh(); onChange?.(); };
+    b.onclick = () => { choice[row.qid] = choice[row.qid] === kind ? undefined : kind; refresh(); saveHere(); onChange?.(); };
     return b;
   };
   const yes = mkBtn('has', 'Yes', 'it’s fair here', 'seg-yes');
@@ -529,15 +569,15 @@ function renderMoveConfirm(familyId, fid) {
   const f = DATA.fallacies[fid];
   receipt.move = f.pick_label;
   receipt.checks = '';
-  receipt.go = [renderFamilyPick, () => renderMovePick(familyId), () => renderMoveConfirm(familyId, fid)];
+  receipt.go = [['pick'], ['moves', familyId], ['move', familyId, fid]];
   const tells = DATA.tells[fid] || [];
   const choice = answersFor(familyId);
 
-  const foot = checksFoot(familyId, qidsOf([fid]), { label: '← Other moves', onClick: () => renderMovePick(familyId) }, (t) => {
+  const foot = checksFoot(familyId, qidsOf([fid]), { label: '← Other moves', onClick: () => go('moves', familyId) }, (t) => {
     // Safety net: if they denied nothing, this move probably isn't what's happening. The other moves are
     // still unchecked, so say so before calling the whole argument fine.
-    if (t.denied.length === 0) return renderMoveMiss(familyId, fid, t);
-    renderVerdict(scoreChecklist(DATA, { familyId, ...t }), familyId, t);
+    if (t.denied.length === 0) return go('miss', familyId, fid, t);
+    result({ familyId, ...t });
   });
   const list = el('div', { className: 'checks' });
   for (const t of tells) list.append(checkCard({ qid: t.qid, text: t.text }, choice, foot.clear));
@@ -558,11 +598,9 @@ function renderMoveMiss(familyId, fid, t) {
   // Same weight for both, so the page never leans toward finding a fault.
   g.append(
     el('button', { className: 'btn btn-secondary', type: 'button', textContent: 'See the other moves',
-      onclick: () => renderMovePick(familyId) }),
+      onclick: () => go('moves', familyId) }),
     el('button', { className: 'btn btn-secondary', type: 'button', textContent: 'It looks fine to me',
-      onclick: () => (t.affirmed.length
-        ? renderVerdict(scoreChecklist(DATA, { familyId, ...t }), familyId, t)
-        : renderVerdict(scoreChecklist(DATA, { familyId: 'none' }), null, {})) }));
+      onclick: () => result(t.affirmed.length ? { familyId, ...t } : { familyId: 'none' }) }));
   mountDesk([
     ...paneHead('Not that one', passed ? 'It passes those checks.' : 'That might not be the move.', ''),
     el('p', { className: 'pane-body', textContent: (passed
@@ -576,20 +614,18 @@ function renderMoveMiss(familyId, fid, t) {
 // "Make sure": from an undecided result, the user zooms in on ONE close candidate to settle it. It shows
 // the answers they already gave. If its own checks name it, that settles it. If not, the result is worked
 // out from everything they said about the family, so a "no" given elsewhere still counts. `from` is where
-// they came from: its receipt and a way back.
+// they came from: its receipt and its screen.
 function renderMakeSure(familyId, fid, from) {
   const f = DATA.fallacies[fid], all = qidsOf(DATA.families[familyId]);
   const choice = answersFor(familyId);
   receipt = { ...from.receipt, move: f.pick_label || f.name,
-    go: [renderFamilyPick, () => renderChecklist(familyId), () => renderMakeSure(familyId, fid, from)] };
+    go: [['pick'], ['checks', familyId], ['sure', familyId, fid, from]] };
 
-  const back = () => { receipt = { ...from.receipt }; from.back(); };
+  const back = () => { receipt = from.receipt; go(...from.screen); };
   const foot = checksFoot(familyId, qidsOf([fid]), { label: '← Back', onClick: back }, (own) => {
     const whole = tally(familyId, all);
-    const result = scoreChecklist(DATA, { familyId, ...whole });
     const alone = scoreChecklist(DATA, { familyId, ...own });
-    if (alone.kind === 'accuse' && alone.fallacy === fid) return renderVerdict({ ...alone, beliefs: result.beliefs }, familyId, whole);
-    renderVerdict(result, familyId, whole);
+    result({ familyId, ...whole }, alone.kind === 'accuse' && alone.fallacy === fid ? { kind: 'accuse', fallacy: fid } : {});
   });
   const list = el('div', { className: 'checks' });
   for (const t of DATA.tells[fid] || []) list.append(checkCard({ qid: t.qid, text: t.text }, choice, foot.clear));
@@ -611,7 +647,7 @@ function renderChecklist(familyId) {
   receipt.family = familyName(familyId);
   receipt.move = 'not needed';
   receipt.checks = '';
-  receipt.go = [renderFamilyPick, null, () => renderChecklist(familyId)];
+  receipt.go = [['pick'], null, ['checks', familyId]];
 
   // Collect every tell for the family's fallacies, de-duplicated by question id. Carry each tell's
   // diagnostic weight so we can lead with the most telling questions.
@@ -634,8 +670,8 @@ function renderChecklist(familyId) {
   const LEAD = 4;
   const willFold = rows.length > 6;       // <=6 isn't a wall; show all
   const choice = answersFor(familyId);
-  const foot = checksFoot(familyId, rows.map((r) => r.qid), { label: '← Pick a different focus', onClick: renderFamilyPick },
-    (t) => renderVerdict(scoreChecklist(DATA, { familyId, ...t }), familyId, t));
+  const foot = checksFoot(familyId, rows.map((r) => r.qid), { label: '← Pick a different focus', onClick: () => go('pick') },
+    (t) => result({ familyId, ...t }));
 
   const lead = willFold ? rows.slice(0, LEAD) : rows;
   const folded = willFold ? rows.slice(LEAD) : [];
@@ -673,6 +709,11 @@ function renderChecklist(familyId) {
 // `marked` carries the user's own ticks ({affirmed, denied} qid lists) so a verdict can cite them as
 // its premises: the user supplies the observations, the app performs the one step they can't do
 // alone, composing those observations into a named pattern from the catalog.
+// Score the answers and show the verdict. The engine's session object stays behind: history holds plain data.
+function result({ familyId, affirmed = [], denied = [] }, settled = {}) {
+  const { state, ...scored } = scoreChecklist(DATA, { familyId, affirmed, denied });
+  go('verdict', { ...scored, ...settled }, familyId === 'none' ? null : familyId, { affirmed, denied });
+}
 function renderVerdict(result, familyId, marked = {}) {
   const yes = marked.affirmed?.length || 0, no = marked.denied?.length || 0;
   if (familyId) receipt.checks = yes + no ? `${yes} yes · ${no} no` : 'none applied';
@@ -840,15 +881,16 @@ function renderAccuse(result, marked = {}, familyId = null) {
   // Same weight for both: agreeing with us must not look like the expected answer.
   const yes = el('button', { className: 'btn btn-secondary', type: 'button', textContent: 'Yes, that fits' });
   const no = el('button', { className: 'btn btn-secondary', type: 'button', textContent: 'No, that’s not it' });
-  yes.onclick = () => renderConfirmed(f);
-  no.onclick = () => renderNotThat(f, familyId, marked);
+  yes.onclick = () => go('confirmed', result.fallacy);
+  no.onclick = () => go('notThat', result.fallacy, familyId, marked);
   actions.append(yes, no);
   nodes.push(actions, changeRow());
 
   mountDesk(nodes, 3, 'gap');
 }
 
-function renderConfirmed(f) {
+function renderConfirmed(fid) {
+  const f = DATA.fallacies[fid];
   const nodes = [
     ...paneHead('You made the call', `It looks like ${f.name}.`, '',
       { big: true, titleClass: 'title-accuse' }),
@@ -885,7 +927,7 @@ function renderInconclusive(result, marked = {}, familyId = null) {
   const scale = scaleBlock(result, familyId);
   if (scale) nodes.push(scale);
 
-  const from = { receipt: { ...receipt }, back: () => renderVerdict(result, familyId, marked) };
+  const from = { receipt, screen: ['verdict', result, familyId, marked] };
 
   // Path 1, "take a closer look": zoom into one close candidate for a focused check.
   const closeIds = weighSplitCandidates(result, familyId);
@@ -896,7 +938,7 @@ function renderInconclusive(result, marked = {}, familyId = null) {
     for (const fid of closeIds) {
       g.append(el('button', { className: 'btn btn-secondary', type: 'button',
         textContent: DATA.fallacies[fid].name,
-        onclick: () => renderMakeSure(familyId, fid, from) }));
+        onclick: () => go('sure', familyId, fid, from) }));
     }
     nodes.push(g);
   }
@@ -905,15 +947,15 @@ function renderInconclusive(result, marked = {}, familyId = null) {
   // can and should decide. Never leaves them stranded.
   // On a tie we just said we won't guess, so we don't put one name in their mouth either: a closer look
   // names it.
-  const fork = DATA.fallacies[result.leanFallacy || closeIds[0]];
+  const forkId = result.leanFallacy || closeIds[0], fork = DATA.fallacies[forkId];
   if (fork) {
     nodes.push(el('p', { className: 'action-lead', textContent: tied
       ? 'Or, if none of them fits:' : 'Or make the call yourself, it is a fair one to make:' }));
     const g = el('div', { className: 'action-row' });
     if (!tied) g.append(el('button', { className: 'btn btn-secondary', type: 'button',
-      textContent: `Yes, it leans on ${fork.name}`, onclick: () => renderConfirmed(fork) }));
+      textContent: `Yes, it leans on ${fork.name}`, onclick: () => go('confirmed', forkId) }));
     g.append(el('button', { className: 'btn btn-secondary', type: 'button',
-      textContent: 'No, the point holds up', onclick: () => renderCleared(marked) }));
+      textContent: 'No, the point holds up', onclick: () => go('cleared', marked) }));
     nodes.push(g);
   }
 
@@ -984,14 +1026,15 @@ function renderValid(mode, marked = {}, result = null, familyId = null) {
 
 // The reader turned down the name we offered. That clears the name, not the argument, so nothing here says
 // "it holds up" for them. What they marked still stands, and the next step is theirs.
-function renderNotThat(f, familyId, marked) {
+function renderNotThat(fid, familyId, marked) {
+  const f = DATA.fallacies[fid];
   const g = el('div', { className: 'action-row' });
   const moves = (DATA.families[familyId] || []).every((id) => DATA.fallacies[id]?.pick_label);
-  for (const [label, go] of [
-    [moves ? 'See the other moves' : 'Look at the checks again', () => renderChecklist(familyId)],
-    ['Look somewhere else', renderFamilyPick],
-    ['It looks fine to me', () => renderCleared(marked)],
-  ]) g.append(el('button', { className: 'btn btn-secondary', type: 'button', textContent: label, onclick: go }));
+  for (const [label, ...to] of [
+    [moves ? 'See the other moves' : 'Look at the checks again', 'checks', familyId],
+    ['Look somewhere else', 'pick'],
+    ['It looks fine to me', 'cleared', marked],
+  ]) g.append(el('button', { className: 'btn btn-secondary', type: 'button', textContent: label, onclick: () => go(...to) }));
   mountDesk([
     ...paneHead('You made the call', 'Not that one, then.', '', { big: true }),
     el('p', { className: 'pane-body', textContent:
@@ -1028,9 +1071,9 @@ function noBlock(marked) {
 // another" is only the loud button when this one is finished ('done').
 function changeRow(another) {
   const checks = receipt.checks && receipt.go[2];
-  const row = paneFoot({ back: { label: checks ? '← Change my answers' : '← Look again', onClick: checks || renderFamilyPick } });
+  const row = paneFoot({ back: { label: checks ? '← Change my answers' : '← Look again', onClick: () => go(...(checks || ['pick'])) } });
   if (another) row.append(el('button', { className: another === 'done' ? 'btn btn-primary' : 'link', type: 'button', textContent: 'Examine another →',
-    'aria-label': 'Examine another', onclick: () => { argument = ''; renderStart(); } }));
+    'aria-label': 'Examine another', onclick: startFresh }));
   return row;
 }
 

@@ -53,6 +53,7 @@ steelman/
 │   ├── coverage.test.js     # sequential-engine reachability & catch floor (auto-derived paths)
 │   ├── calibration.test.js  # sequential-engine fixtures: 0 false accusations + catch-rate floor (G10)
 │   ├── suggestmoves.test.js # the "which move is it?" surfacing, on the real catalog
+│   ├── screens.test.js      # every screen the app moves to exists
 │   └── steely.test.js       # the mascot never favors an answer or drops the argument
 ├── tools/                  # dev scripts, not shipped to the app
 │   ├── merge-catalog.mjs    # merges a catalog-expansion result into data/{fallacies,questions,families}.json
@@ -73,6 +74,10 @@ steelman/
 **The live checklist flow (what `ui.js` actually calls):** a one-shot pipeline per screen, not a
 stateful loop. Each `render*()` function calls straight into the engine and mounts the result; there
 is no persistent session object being mutated across an interactive question-answer cycle.
+
+Each screen is a name plus plain arguments (`SCREENS` and `go()` in `ui.js`), saved in the browser's own
+history. That is what makes Back, Forward and refresh work. Anything passed to `go()` must be plain data.
+The pasted text and the answers stay in that tab's history. They are never sent, and never in the URL.
 
 ```
 data/*.json ──fetch──▶ engine.loadData() ──▶ DATA (validated, categoricals precomputed)
