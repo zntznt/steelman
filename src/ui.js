@@ -8,7 +8,7 @@
 // Flow: paste -> (cue scan suggests a family) -> pick a family -> confirm the argument's virtues
 //       (yes it does this / no it falls short / doesn't apply) -> tentative + teaching verdict.
 
-import { loadData, scoreChecklist, suggestFamily, suggestBucket, suggestMoves, CONFIG } from './engine.js';
+import { loadData, scoreChecklist, suggestFamily, suggestBucket, suggestMoves, reachOf } from './engine.js';
 import { mount as mountSteely } from './steely.js';
 
 const app = document.getElementById('app');
@@ -694,7 +694,9 @@ function anyTellText(qid) {
 // by "biggest raw belief", so we plot the ONE thing that decides the verdict: how far the leading
 // suspicion reached toward the naming line. A gilt tick sits at the fixed line; a dot shows the reach.
 const WEIGH_LINE = 66;   // percent of the track where the gilt "name a weak spot" threshold sits
-const reachOf = (P, fid) => ((P[fid] ?? 0) / (P.VALID || 1)) / CONFIG.CHECKLIST_RATIO_VALID;
+// A lean has two honest reasons: nothing crossed the line, or something did and a second one is too close
+// behind to say which. The copy has to give the right one.
+const crossedButTied = (result) => result.kind === 'inconclusive_lean' && reachOf(result.beliefs, result.leanFallacy) >= 1;
 
 // The candidates that actually moved on a lean (the split): reach well above the flat baseline. Used
 // both for the split scale and the "make sure" buttons, so they always agree. Empty for non-leans.
@@ -737,7 +739,7 @@ function scaleBlock(result, familyId) {
   const ends = el('div', { className: 'scale-ends' },
     el('span', { className: 'scale-ends-mid' },
       el('span', { textContent: 'held up' }),
-      el('span', { textContent: 'named' }),
+      el('span', { textContent: 'weak spot' }),
     ),
   );
 
@@ -745,11 +747,13 @@ function scaleBlock(result, familyId) {
     const ids = weighSplitCandidates(result, familyId);
     const show = (ids.length ? ids : [leadId]).map((f) => [f, reachOf(P, f)]);
     wrap.append(el('p', { className: 'scale-lead', textContent: 'How the suspicion split:' }));
-    for (const [fid, r] of show) wrap.append(scaleRow(fid, r, 'partway', 'partway'));
+    for (const [fid, r] of show) wrap.append(scaleRow(fid, r, r >= 1 ? 'crossed' : 'partway', 'partway'));
     wrap.append(ends);
     wrap.append(el('p', { className: 'scale-note', textContent:
-      show.length > 1
-        ? 'Each came partway. None crossed the line, and the concern is split between them, so we name neither.'
+      crossedButTied(result)
+        ? 'We only name a weak spot when one clearly stands out. These are too close to call, so we name none of them.'
+        : show.length > 1
+        ? 'Each came partway. None crossed the line, and the concern is split between them, so we name none of them.'
         : 'It came partway but stayed short of the line, so nothing was named.' }));
     return wrap;
   }
@@ -849,18 +853,22 @@ function renderConfirmed(f) {
 
 function renderInconclusive(result, marked = {}, familyId = null) {
   const f = result.leanFallacy ? DATA.fallacies[result.leanFallacy] : null;
-  const lean = f
+  const tied = crossedButTied(result);
+  const lean = tied
+    ? 'Your answers fit more than one weak spot, and no single one clearly stands out, so we won’t guess.'
+    : f
     ? `There might be something here, maybe ${article(f.name)} ${f.name}, but not enough to be sure.`
     : 'There might be something here, but not enough to be sure.';
 
   const nodes = [
-    ...paneHead('It comes down to one thing', 'Almost. One check would settle it.', '',
-      { big: true }),
+    ...(tied
+      ? paneHead('More than one possibility', 'There may be a weak spot here, but it’s too close to say which.', '', { big: true })
+      : paneHead('It comes down to one thing', 'Almost. One check would settle it.', '', { big: true })),
   ];
   const flagged = (marked.denied || []).map(anyTellText).filter(Boolean).slice(0, 3);
   if (flagged.length) nodes.push(premiseBlock('You did spot something. You marked:', flagged, 'no'));
   nodes.push(el('p', { className: 'pane-body', textContent:
-    lean + ' It did not cross the line on its own, but you can settle it.' }));
+    lean + (tied ? ' You can settle it.' : ' It did not cross the line on its own, but you can settle it.') }));
   const scale = scaleBlock(result, familyId);
   if (scale) nodes.push(scale);
 
