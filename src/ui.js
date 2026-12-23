@@ -33,10 +33,16 @@ let argument = '';     // the pasted argument, for reference + cue scan
 let receipt = { family: '', move: '', checks: '', go: [] };   // go[i] reopens step i
 const resetReceipt = () => { receipt = { family: '', move: '', checks: '', go: [renderFamilyPick] }; };
 
-// Every answer the reader has given about this argument, per checks screen, so going back never costs
-// them their work. Cleared when they start on a new argument.
+// Every answer the reader has given about this argument, one set per family: qid -> 'has' | 'lacks' | 'na'.
+// Going back never costs them their work, and no screen can forget what they said on another. Cleared when
+// they start on a new argument.
 let kept = {};
-const answersFor = (screen, first = {}) => (kept[screen] ??= first);
+const answersFor = (familyId) => (kept[familyId] ??= {});
+const qidsOf = (fids) => [...new Set(fids.flatMap((f) => (DATA.tells[f] || []).map((t) => t.qid)))];
+const tally = (familyId, qids) => {
+  const choice = answersFor(familyId), given = (kind) => qids.filter((q) => choice[q] === kind);
+  return { affirmed: given('has'), denied: given('lacks'), answered: qids.some((q) => choice[q]) };
+};
 
 // ---------- bootstrap ----------
 boot();
@@ -73,9 +79,6 @@ async function fetchJSON(path) {
 }
 
 const familyName = (id) => DATA.familyMeta[id]?.name || id;
-// "a" / "an" so we never say "a Ad Hominem". Many of the fallacy names start with a vowel sound.
-const article = (word) => (/^[aeiou]/i.test(word) ? 'an' : 'a');
-
 // ---------- the desk shell ----------
 // The page is one structure. Their argument rests on a beam across the top. Steely stands under the beam
 // and holds it. Everything the reader does happens beside him. `load` is what sits on the beam: the paste
@@ -102,9 +105,10 @@ function mountDesk(paneNodes, now, pose, load) {
   on.append(...(load || (argument ? [railArgument(argument)] : [])));
   const over = el(load ? 'div' : 'header', { className: 'overhead' }, el('div', { className: 'frame' }, brand, on), beam);
   const under = el('div', { className: 'under frame' },
-    el('aside', { className: 'stand', 'aria-label': 'Your progress' }, steelyNode(pose), footing(now)), pane);
+    el('div', { className: 'stand' }, steelyNode(pose), footing(now)), pane);
   const desk = el(load ? 'main' : 'div', { className: 'desk' + (load ? ' desk--start' : '') }, over, under);
   app.replaceChildren(desk);
+  shownAt = performance.now();
   sized.disconnect();
   sized.observe(over);
   scrollTo(0, 0);
@@ -115,6 +119,12 @@ function mountDesk(paneNodes, now, pose, load) {
   }
 }
 
+// The second half of a double tap must not answer the next screen. Keyboard clicks have no detail.
+let shownAt = 0;
+app.addEventListener('click', (e) => { if (e.detail && performance.now() - shownAt < 400) { e.preventDefault(); e.stopPropagation(); } }, true);
+// On a phone he grips the beam from in front of it until the page scrolls, then he passes behind.
+addEventListener('scroll', () => document.documentElement.classList.toggle('scrolled', scrollY > 2), { passive: true });
+
 // He stays under the beam while a long page scrolls, so the page needs to know how tall the overhead is.
 const sized = new ResizeObserver(([e]) => document.documentElement.style.setProperty('--over', `${e.target.offsetHeight}px`));
 
@@ -123,7 +133,7 @@ const STEP_LABELS = ['Where to look', 'Which move', 'The checks', 'The verdict']
 // The footing: the reader's own answers, stacked under his feet as they are given. A finished step is a
 // button that reopens it.
 function footing(now) {
-  const foot = el('div', { className: 'footing' });
+  const foot = el('nav', { className: 'footing', 'aria-label': 'Your progress' });
   const values = [receipt.family, receipt.move, receipt.checks, ''];
   STEP_LABELS.forEach((label, i) => {
     const value = now == null ? '' : values[i], isNow = i === now;
@@ -132,6 +142,7 @@ function footing(now) {
       el('span', { className: 'course-num', textContent: go ? '✓' : i + 1, 'aria-hidden': 'true' }),
       el('span', { className: 'course-label', textContent: label }),
       el('span', { className: 'course-value', textContent: isNow ? 'now' : value || '' }));
+    if (isNow) row.setAttribute('aria-current', 'step');
     if (go) {
       row.type = 'button';
       row.setAttribute('aria-label', `${label}: ${value}. Change this`);
@@ -267,9 +278,9 @@ function renderStart() {
   ];
   const nodes = [
     el('p', { className: 'pane-intro pane-intro--wide', textContent:
-      'Paste something another person said or wrote, the kind of thing you’re not sure about. ' +
-      'We’ll start by assuming it’s fair, see what it gets right, and only point out a weak ' +
-      'spot in the reasoning if there really is one.' }),
+      'Paste something another person said or wrote, the kind of thing you’re not sure about. You’ll ' +
+      'answer a few plain questions about how it’s argued. We start by assuming it’s fair, and only ' +
+      'point out a weak spot if your answers show one. What you paste stays in your browser.' }),
     el('p', { className: 'pane-gloss', textContent:
       'That kind of weak spot is what people call a “fallacy.” To “steelman” is to ' +
       'read someone’s point at its strongest before you judge it.' }),
@@ -281,6 +292,7 @@ function renderStart() {
   const clearErr = () => {
     err.hidden = true;
     ta.removeAttribute('aria-invalid');
+    ta.removeAttribute('aria-describedby');
     ta.classList.remove('is-invalid');
   };
   ta.addEventListener('input', clearErr);
@@ -469,7 +481,8 @@ function renderMovePick(familyId) {
 // Replaces the old emoji chips with a text-only segmented control: one wrapper, three buttons.
 // Clicking a selected option deselects it (tri-state toggle). Keeps the aria-pressed + full aria-label.
 // Every question asks about something fair, so "no" is the one that finds a problem. Readers kept getting
-// that backwards, so each answer says out loud what it does.
+// that backwards, so each answer says what it means. It describes the argument and never keeps score, so
+// nobody picks an answer for the result it gives.
 function checkCard(row, choice, onChange) {
   const mkBtn = (kind, label, effect, cls) => {
     const b = el('button', { className: `seg-btn ${cls}`, type: 'button' }, label,
@@ -479,9 +492,9 @@ function checkCard(row, choice, onChange) {
     b.onclick = () => { choice[row.qid] = choice[row.qid] === kind ? undefined : kind; refresh(); onChange?.(); };
     return b;
   };
-  const yes = mkBtn('has', 'Yes', 'counts for it', 'seg-yes');
-  const no = mkBtn('lacks', 'No', 'counts against it', 'seg-no');
-  const na = mkBtn('na', 'Doesn’t apply', 'won’t count', 'seg-na');
+  const yes = mkBtn('has', 'Yes', 'it’s fair here', 'seg-yes');
+  const no = mkBtn('lacks', 'No', 'it falls short', 'seg-no');
+  const na = mkBtn('na', 'Doesn’t apply', 'skip this one', 'seg-na');
   function refresh() {
     for (const [b, k] of [[yes, 'has'], [no, 'lacks'], [na, 'na']]) {
       const on = choice[row.qid] === k;
@@ -496,6 +509,21 @@ function checkCard(row, choice, onChange) {
   );
 }
 
+// The foot of every checks screen. With nothing answered there is nothing to say, so it asks for an answer
+// instead of handing out a verdict nobody earned. `clear` hides that request once they answer.
+function checksFoot(familyId, qids, back, onResult) {
+  const err = el('p', { className: 'error', role: 'alert', hidden: true,
+    textContent: 'Answer at least one first. If a question has nothing to do with this argument, choose “Doesn’t apply.”' });
+  const foot = paneFoot({ back, primary: { label: 'See the result →', onClick: () => {
+    const t = tally(familyId, qids);
+    if (t.answered) return onResult(t);
+    err.hidden = false;
+    app.querySelector('.seg-btn').focus();
+  } } });
+  return { nodes: [err, foot], clear: () => { err.hidden = true; } };
+}
+const HOW_TO_ANSWER = 'Answer what you see. If a question has nothing to do with this argument, choose “Doesn’t apply.”';
+
 // ---------- 3b. the short confirm for one picked move ----------
 function renderMoveConfirm(familyId, fid) {
   const f = DATA.fallacies[fid];
@@ -503,92 +531,74 @@ function renderMoveConfirm(familyId, fid) {
   receipt.checks = '';
   receipt.go = [renderFamilyPick, () => renderMovePick(familyId), () => renderMoveConfirm(familyId, fid)];
   const tells = DATA.tells[fid] || [];
-  const choice = answersFor(`move ${familyId} ${fid}`);   // qid -> 'has' | 'lacks' | 'na'
+  const choice = answersFor(familyId);
 
+  const foot = checksFoot(familyId, qidsOf([fid]), { label: '← Other moves', onClick: () => renderMovePick(familyId) }, (t) => {
+    // Safety net: if they denied nothing, this move probably isn't what's happening. The other moves are
+    // still unchecked, so say so before calling the whole argument fine.
+    if (t.denied.length === 0) return renderMoveMiss(familyId, fid, t);
+    renderVerdict(scoreChecklist(DATA, { familyId, ...t }), familyId, t);
+  });
   const list = el('div', { className: 'checks' });
-  for (const t of tells) list.append(checkCard({ qid: t.qid, text: t.text }, choice));
+  for (const t of tells) list.append(checkCard({ qid: t.qid, text: t.text }, choice, foot.clear));
 
-  const see = () => {
-    const affirmed = Object.keys(choice).filter((q) => choice[q] === 'has');
-    const denied = Object.keys(choice).filter((q) => choice[q] === 'lacks');
-    // Safety net: if they denied nothing, this move probably isn't what's happening. Rather than
-    // return a misleading "holds up", nudge them back to the other moves.
-    if (denied.length === 0) return renderMoveMiss(familyId, fid);
-    renderVerdict(scoreChecklist(DATA, { familyId, affirmed, denied }), familyId, { affirmed, denied });
-  };
-
-  const nodes = [
+  mountDesk([
     ...paneHead(f.pick_label, `${tells.length === 2 ? 'Two' : 'Three'} quick checks on that.`,
-      'Each one asks about something a fair argument does. Answer what you see. An honest “no” isn’t ' +
-      'being harsh; it’s just noticing.'),
-    list,
-    paneFoot({ back: { label: '← Other moves', onClick: () => renderMovePick(familyId) },
-      primary: { label: 'See the result →', onClick: see } }),
-  ];
-  mountDesk(nodes, 2, 'checklist');
+      'Each one asks about something a fair argument does. ' + HOW_TO_ANSWER),
+    list, ...foot.nodes,
+  ], 2, 'checklist');
 }
 
 // Shown when the user picked a move but didn't mark a "no" on any of its checks: the move probably
-// isn't what the argument is doing. Offer the other moves, or let them proceed anyway.
-function renderMoveMiss(familyId, fid) {
-  const f = DATA.fallacies[fid];
-  const nodes = [
-    ...paneHead('Hmm', 'That might not be the move.', ''),
-    el('p', { className: 'pane-body', textContent:
-      `You didn’t answer “no” to any check for “${f.pick_label}”, so it may not be what’s going on ` +
-      'here. Want to look at the other moves, or is it genuinely fine?' }),
-    (() => {
-      const g = el('div', { className: 'action-row' });
-      // Same weight for both, so the page never leans toward finding a fault.
-      g.append(el('button', { className: 'btn btn-secondary', type: 'button',
-        textContent: 'See the other moves', onclick: () => renderMovePick(familyId) }));
-      g.append(el('button', { className: 'btn btn-secondary', type: 'button',
-        textContent: 'It looks fine to me',
-        onclick: () => renderVerdict(scoreChecklist(DATA, { familyId: 'none' }), null, {}) }));
-      return g;
-    })(),
-  ];
-  mountDesk(nodes, 1, 'family');
+// isn't what the argument is doing. Offer the other moves, or let them call it fine on what they checked.
+function renderMoveMiss(familyId, fid, t) {
+  const f = DATA.fallacies[fid], passed = t.affirmed.length === qidsOf([fid]).length;
+  receipt.checks = `${t.affirmed.length} yes · 0 no`;
+  const g = el('div', { className: 'action-row' });
+  // Same weight for both, so the page never leans toward finding a fault.
+  g.append(
+    el('button', { className: 'btn btn-secondary', type: 'button', textContent: 'See the other moves',
+      onclick: () => renderMovePick(familyId) }),
+    el('button', { className: 'btn btn-secondary', type: 'button', textContent: 'It looks fine to me',
+      onclick: () => (t.affirmed.length
+        ? renderVerdict(scoreChecklist(DATA, { familyId, ...t }), familyId, t)
+        : renderVerdict(scoreChecklist(DATA, { familyId: 'none' }), null, {})) }));
+  mountDesk([
+    ...paneHead('Not that one', passed ? 'It passes those checks.' : 'That might not be the move.', ''),
+    el('p', { className: 'pane-body', textContent: (passed
+      ? `You answered “yes” to every check for “${f.pick_label}”, so that isn’t what’s going on here. `
+      : `You didn’t answer “no” to any check for “${f.pick_label}”, so it may not be what’s going on here. `) +
+      'Want to look at the other moves, or does it look fine to you?' }),
+    g, changeRow(),
+  ], 2, 'easy');
 }
 
-// "Make sure": from the inconclusive-lean screen, the user zooms in on ONE close candidate to settle
-// it. Any tells they already denied are pre-marked, so a second honest denial pushes it over the
-// naming line; if they instead affirm the rest, it stays "holds up" and they've confirmed it does NOT
-// fit, just as valuable. Same engine, same goodwill framing.
-function renderMakeSure(familyId, fid, priorDenied = [], leanBack = null) {
-  const f = DATA.fallacies[fid];
-  const tells = DATA.tells[fid] || [];
-  const prior = priorDenied.filter((q) => tells.some((t) => t.qid === q));
-  // carry forward the denial that made it a candidate
-  const choice = answersFor(`sure ${familyId} ${fid} ${prior}`, Object.fromEntries(prior.map((q) => [q, 'lacks'])));
+// "Make sure": from an undecided result, the user zooms in on ONE close candidate to settle it. It shows
+// the answers they already gave. If its own checks name it, that settles it. If not, the result is worked
+// out from everything they said about the family, so a "no" given elsewhere still counts. `from` is where
+// they came from: its receipt and a way back.
+function renderMakeSure(familyId, fid, from) {
+  const f = DATA.fallacies[fid], all = qidsOf(DATA.families[familyId]);
+  const choice = answersFor(familyId);
+  receipt = { ...from.receipt, move: f.pick_label || f.name,
+    go: [renderFamilyPick, () => renderChecklist(familyId), () => renderMakeSure(familyId, fid, from)] };
 
-  const savedReceipt = { ...receipt };
-  receipt.move = f.pick_label || f.name;
-  receipt.go = [renderFamilyPick, () => renderChecklist(familyId), () => renderMakeSure(familyId, fid, priorDenied, leanBack)];
-
+  const back = () => { receipt = { ...from.receipt }; from.back(); };
+  const foot = checksFoot(familyId, qidsOf([fid]), { label: '← Back', onClick: back }, (own) => {
+    const whole = tally(familyId, all);
+    const result = scoreChecklist(DATA, { familyId, ...whole });
+    const alone = scoreChecklist(DATA, { familyId, ...own });
+    if (alone.kind === 'accuse' && alone.fallacy === fid) return renderVerdict({ ...alone, beliefs: result.beliefs }, familyId, whole);
+    renderVerdict(result, familyId, whole);
+  });
   const list = el('div', { className: 'checks' });
-  for (const t of tells) list.append(checkCard({ qid: t.qid, text: t.text }, choice));
+  for (const t of DATA.tells[fid] || []) list.append(checkCard({ qid: t.qid, text: t.text }, choice, foot.clear));
 
-  const see = () => {
-    const affirmed = Object.keys(choice).filter((q) => choice[q] === 'has');
-    const denied = Object.keys(choice).filter((q) => choice[q] === 'lacks');
-    renderVerdict(scoreChecklist(DATA, { familyId, affirmed, denied }), familyId, { affirmed, denied });
-  };
-  const back = () => {
-    receipt = savedReceipt;   // restore the lean verdict's own receipts
-    if (leanBack) leanBack();
-    else renderVerdict(scoreChecklist(DATA, { familyId, denied: priorDenied }), familyId, { denied: priorDenied });
-  };
-
-  const nodes = [
-    ...paneHead('A closer look', `Is it ${article(f.name)} ${f.name}?`,
-      'A few checks on just this one. Each asks about something a fair argument does. If it does them ' +
-      'all, it holds up here, and you’ll have made sure.'),
-    list,
-    paneFoot({ back: { label: '← Back', onClick: back },
-      primary: { label: 'See the result →', onClick: see } }),
-  ];
-  mountDesk(nodes, 2, 'checklist');
+  mountDesk([
+    ...paneHead('A closer look', `Is it ${f.name}?`,
+      'A few checks on just this one, with the answers you already gave. Change any that don’t look right.'),
+    list, ...foot.nodes,
+  ], 2, 'checklist');
 }
 
 // ---------- 3. the positive-first virtue checklist (classic path) ----------
@@ -623,24 +633,25 @@ function renderChecklist(familyId) {
 
   const LEAD = 4;
   const willFold = rows.length > 6;       // <=6 isn't a wall; show all
-  const choice = answersFor(`family ${familyId}`);
+  const choice = answersFor(familyId);
+  const foot = checksFoot(familyId, rows.map((r) => r.qid), { label: '← Pick a different focus', onClick: renderFamilyPick },
+    (t) => renderVerdict(scoreChecklist(DATA, { familyId, ...t }), familyId, t));
 
   const lead = willFold ? rows.slice(0, LEAD) : rows;
   const folded = willFold ? rows.slice(LEAD) : [];
 
   const list = el('div', { className: 'checks' });
-  for (const r of lead) list.append(checkCard(r, choice));
+  for (const r of lead) list.append(checkCard(r, choice, foot.clear));
 
   const nodes = [
     ...paneHead(familyName(familyId), 'Here’s what a fair argument would do. Does this one?',
-      'Answer what you see. An honest “no” isn’t being harsh; it’s just noticing. Answer the ones ' +
-      'you can; many won’t apply, and that’s fine.'),
+      HOW_TO_ANSWER + ' Many won’t apply, and that’s fine.'),
     list,
   ];
 
   if (folded.length) {
     const more = el('div', { className: 'checks checks--more', hidden: true });
-    for (const r of folded) more.append(checkCard(r, choice));
+    for (const r of folded) more.append(checkCard(r, choice, foot.clear));
     const label = () => `+ Show ${folded.length} more check${folded.length > 1 ? 's' : ''}`;
     const toggle = el('button', { className: 'link link-toggle', type: 'button', textContent: label() });
     toggle.setAttribute('aria-expanded', 'false');
@@ -654,13 +665,7 @@ function renderChecklist(familyId) {
     if (folded.some((r) => choice[r.qid])) toggle.click();   // coming back: show the answers already given
   }
 
-  const see = () => {
-    const affirmed = Object.keys(choice).filter((q) => choice[q] === 'has');
-    const denied = Object.keys(choice).filter((q) => choice[q] === 'lacks');
-    renderVerdict(scoreChecklist(DATA, { familyId, affirmed, denied }), familyId, { affirmed, denied });
-  };
-  nodes.push(paneFoot({ back: { label: '← Pick a different focus', onClick: renderFamilyPick },
-    primary: { label: 'See the result →', onClick: see } }));
+  nodes.push(...foot.nodes);
   mountDesk(nodes, 2, 'checklist');
 }
 
@@ -669,17 +674,16 @@ function renderChecklist(familyId) {
 // its premises: the user supplies the observations, the app performs the one step they can't do
 // alone, composing those observations into a named pattern from the catalog.
 function renderVerdict(result, familyId, marked = {}) {
-  if (marked.affirmed || marked.denied) {
-    receipt.checks = `${(marked.affirmed || []).length} yes · ${(marked.denied || []).length} no`;
-  }
+  const yes = marked.affirmed?.length || 0, no = marked.denied?.length || 0;
+  if (familyId) receipt.checks = yes + no ? `${yes} yes · ${no} no` : 'none applied';
   // The "seems fine" skim path never picks a family; label its first receipt so the trail still reads.
-  if (!familyId) receipt.family = 'Looks fine';
+  else { resetReceipt(); receipt.family = 'Looks fine'; }
   switch (result.kind) {
     case 'accuse': return renderAccuse(result, marked, familyId);
     case 'inconclusive_lean': return renderInconclusive(result, marked, familyId);
     case 'valid_earned': return renderValid('earned', marked, result, familyId);
     case 'cynic_valid':
-    default: return renderValid(familyId ? 'checked' : 'skimmed', marked, result, familyId);
+    default: return renderValid(no ? 'short' : yes ? 'checked' : 'skimmed', marked, result, familyId);
   }
 }
 
@@ -716,7 +720,7 @@ function weighSplitCandidates(result, familyId) {
 
 // One scale row: name, a track with the gilt line and a reach dot, an end label. `tone` is one of
 // 'named' (rust, crossed), 'held' (green), 'partway' (neutral).
-function scaleRow(fid, reach, endLabel, tone) {
+function scaleRow(fid, reach, endLabel, tone, unnamed = 'Nothing here') {
   const dotLeft = Math.max(2, Math.min(97, reach * WEIGH_LINE));
   const track = el('span', { className: 'scale-track' },
     el('span', { className: 'scale-line' }),
@@ -724,18 +728,20 @@ function scaleRow(fid, reach, endLabel, tone) {
     el('span', { className: 'scale-dot', style: `left:${dotLeft.toFixed(1)}%` }),
   );
   return el('div', { className: 'scale-row scale-' + tone },
-    el('span', { className: 'scale-name', textContent: fid ? DATA.fallacies[fid].name : 'Nothing here' }),
+    el('span', { className: 'scale-name', textContent: fid ? DATA.fallacies[fid].name : unnamed }),
     track,
     el('span', { className: 'scale-end', textContent: endLabel }),
   );
 }
 
-function scaleBlock(result, familyId) {
+function scaleBlock(result, familyId, saidNo = false) {
   const P = result.beliefs;
   if (!P || !familyId || !DATA.families[familyId]) return null;
   const fids = DATA.families[familyId];
   const ranked = fids.map((f) => [f, reachOf(P, f)]).sort((a, b) => b[1] - a[1]);
-  const [leadId, leadReach] = ranked[0] || [null, 0];
+  const named = result.kind === 'accuse';
+  // Lead with the one that was named, even if a sibling the reader set aside reached further.
+  const [leadId, leadReach] = (named && ranked.find(([f]) => f === result.fallacy)) || ranked[0] || [null, 0];
   if (!leadId) return null;
 
   const wrap = el('div', { className: 'scale' });
@@ -761,21 +767,24 @@ function scaleBlock(result, familyId) {
     return wrap;
   }
 
-  const named = result.kind === 'accuse';
   const nameLead = named || leadReach >= 0.5;   // don't spotlight a barely-moved sibling on a holds-up
   wrap.append(el('p', { className: 'scale-lead', textContent:
     named ? 'How far it crossed the line:' : 'How close it came to a weak spot:' }));
-  wrap.append(scaleRow(nameLead ? leadId : null, leadReach, named ? 'named' : 'held up',
-    named ? 'named' : 'held'));
+  // Something they marked moved the dot, so it can't be labelled "nothing here, held up".
+  if (saidNo && !named) wrap.append(scaleRow(null, leadReach, 'partway', 'partway', 'What you marked'));
+  else wrap.append(scaleRow(nameLead ? leadId : null, leadReach, named ? 'named' : 'held up', named ? 'named' : 'held'));
   wrap.append(ends);
 
   const others = ranked.length - 1;
   let note = named ? 'It crossed the line, so we named a weak spot.'
                    : 'It stayed short of the line, so nothing was named.';
-  if (nameLead && others > 0) {
-    note += ` The other ${others === 1 ? 'possibility' : others + ' possibilities'} in this group stayed further back. Each was weighed on its own.`;
+  const alsoCrossed = ranked.filter(([f, reach]) => f !== leadId && reach >= 1).length;
+  if (alsoCrossed) {
+    note += ` ${alsoCrossed === 1 ? 'One other possibility' : alsoCrossed + ' other possibilities'} in this group crossed it too. Each was weighed on its own.`;
+  } else if (nameLead && others > 0) {
+    note += ` The other ${others === 1 ? 'possibility' : others + ' possibilities'} in this group stayed short of it. Each was weighed on its own.`;
   } else if (!nameLead) {
-    note += ` All ${ranked.length} possibilities in this group were weighed on their own. None came close.`;
+    note += ` All ${ranked.length} possibilities in this group were weighed on their own. None crossed it.`;
   }
   wrap.append(el('p', { className: 'scale-note', textContent: note }));
   return wrap;
@@ -832,16 +841,16 @@ function renderAccuse(result, marked = {}, familyId = null) {
   const yes = el('button', { className: 'btn btn-secondary', type: 'button', textContent: 'Yes, that fits' });
   const no = el('button', { className: 'btn btn-secondary', type: 'button', textContent: 'No, that’s not it' });
   yes.onclick = () => renderConfirmed(f);
-  no.onclick = () => renderCynic('rejected', f);
+  no.onclick = () => renderNotThat(f, familyId, marked);
   actions.append(yes, no);
-  nodes.push(actions);
+  nodes.push(actions, changeRow());
 
   mountDesk(nodes, 3, 'gap');
 }
 
 function renderConfirmed(f) {
   const nodes = [
-    ...paneHead('You made the call', `Looks like ${article(f.name)} ${f.name}.`, '',
+    ...paneHead('You made the call', `It looks like ${f.name}.`, '',
       { big: true, titleClass: 'title-accuse' }),
     el('p', { className: 'pane-body', textContent:
       'You confirmed it. The argument depends on this instead of standing on its own. Naming it isn’t ' +
@@ -850,7 +859,7 @@ function renderConfirmed(f) {
     el('p', { className: 'pane-body pane-body--muted', textContent:
       'Spotting the weak spot is the easy part. Building the strongest version of what’s left is the ' +
       'generous one, and the whole point here.' }),
-    restartRow(),
+    changeRow('done'),
   ];
   mountDesk(nodes, 3, 'confirmed');
 }
@@ -861,7 +870,7 @@ function renderInconclusive(result, marked = {}, familyId = null) {
   const lean = tied
     ? 'Your answers fit more than one weak spot, and no single one clearly stands out, so we won’t guess.'
     : f
-    ? `There might be something here, maybe ${article(f.name)} ${f.name}, but not enough to be sure.`
+    ? `There might be something here, maybe ${f.name}, but not enough to be sure.`
     : 'There might be something here, but not enough to be sure.';
 
   const nodes = [
@@ -869,14 +878,14 @@ function renderInconclusive(result, marked = {}, familyId = null) {
       ? paneHead('More than one possibility', 'There may be a weak spot here, but it’s too close to say which.', '', { big: true })
       : paneHead('It comes down to one thing', 'Almost. One check would settle it.', '', { big: true })),
   ];
-  const flagged = (marked.denied || []).map(anyTellText).filter(Boolean).slice(0, 3);
-  if (flagged.length) nodes.push(premiseBlock('You did spot something. You marked:', flagged, 'no'));
+  const no = noBlock(marked);
+  if (no) nodes.push(no);
   nodes.push(el('p', { className: 'pane-body', textContent:
     lean + (tied ? ' You can settle it.' : ' It did not cross the line on its own, but you can settle it.') }));
   const scale = scaleBlock(result, familyId);
   if (scale) nodes.push(scale);
 
-  const leanBack = () => renderVerdict(result, familyId, marked);
+  const from = { receipt: { ...receipt }, back: () => renderVerdict(result, familyId, marked) };
 
   // Path 1, "take a closer look": zoom into one close candidate for a focused check.
   const closeIds = weighSplitCandidates(result, familyId);
@@ -887,37 +896,39 @@ function renderInconclusive(result, marked = {}, familyId = null) {
     for (const fid of closeIds) {
       g.append(el('button', { className: 'btn btn-secondary', type: 'button',
         textContent: DATA.fallacies[fid].name,
-        onclick: () => renderMakeSure(familyId, fid, marked.denied || [], leanBack) }));
+        onclick: () => renderMakeSure(familyId, fid, from) }));
     }
     nodes.push(g);
   }
 
   // Path 2, "just call it": the forced fork. The engine will not manufacture certainty, but the user
   // can and should decide. Never leaves them stranded.
-  const forkFallacy = DATA.fallacies[result.leanFallacy || closeIds[0]];
-  if (forkFallacy) {
-    nodes.push(el('p', { className: 'action-lead', textContent:
-      'Or make the call yourself, it is a fair one to make:' }));
+  // On a tie we just said we won't guess, so we don't put one name in their mouth either: a closer look
+  // names it.
+  const fork = DATA.fallacies[result.leanFallacy || closeIds[0]];
+  if (fork) {
+    nodes.push(el('p', { className: 'action-lead', textContent: tied
+      ? 'Or, if none of them fits:' : 'Or make the call yourself, it is a fair one to make:' }));
     const g = el('div', { className: 'action-row' });
-    const yes = el('button', { className: 'btn btn-secondary', type: 'button',
-      textContent: `Yes, it leans on ${forkFallacy.name}`, onclick: () => renderConfirmed(forkFallacy) });
-    const no = el('button', { className: 'btn btn-secondary', type: 'button',
-      textContent: 'No, the point holds up', onclick: () => renderCynic('rejected', forkFallacy) });
-    g.append(yes, no);
+    if (!tied) g.append(el('button', { className: 'btn btn-secondary', type: 'button',
+      textContent: `Yes, it leans on ${fork.name}`, onclick: () => renderConfirmed(fork) }));
+    g.append(el('button', { className: 'btn btn-secondary', type: 'button',
+      textContent: 'No, the point holds up', onclick: () => renderCleared(marked) }));
     nodes.push(g);
   }
 
-  nodes.push(restartRow());
+  nodes.push(changeRow('open'));
   mountDesk(nodes, 3, 'unsure');
 }
 
-// mode: 'earned' (user affirmed virtues -> positively justified), 'checked' (inspected a family,
-// nothing failed enough), 'skimmed' ("seems fine" -> not inspected, just stands). result + familyId
+// mode: 'earned' (user affirmed virtues, denied none -> positively justified), 'checked' (inspected a
+// family, denied nothing), 'short' (denied something, but not enough to name), 'skimmed' ("seems fine" -> not inspected, just stands). result + familyId
 // drive the scale, shown only on the inspected paths (earned / checked), never on skimmed.
 function renderValid(mode, marked = {}, result = null, familyId = null) {
   const COPY = {
     earned: {
       title: 'No weak spot here. It’s argued fairly.',
+      green: true,
       body: 'You marked the things a fair argument does, and they checked out. This isn’t just ' +
         '“nothing wrong found.” The way it’s argued does its job.',
       muted: 'This isn’t a ruling that the other person is right. It only means the reasoning has no ' +
@@ -925,12 +936,20 @@ function renderValid(mode, marked = {}, result = null, familyId = null) {
     },
     checked: {
       title: 'No clear weak spot in how it’s argued.',
+      green: true,
       body: 'You looked closely at this kind of problem and gave it a fair chance. The reasoning held up. ' +
         'Nothing clearly wrong with how the point is made.',
       muted: 'You can still think they’re wrong; just take on the actual point rather than a weak spot.',
     },
+    short: {
+      title: 'Not enough here to name a weak spot.',
+      body: 'Something fell short, and you caught it. It wasn’t enough on its own to call it a weak spot, so ' +
+        'the argument gets the benefit of the doubt.',
+      muted: 'It’s still fair to ask about what you marked. That’s often the most useful question to bring back.',
+    },
     skimmed: {
       title: 'Nothing jumped out. The reasoning seems fine.',
+      green: true,
       body: 'You read it fairly and didn’t spot a problem worth digging into. Nothing clearly wrong ' +
         'with how it’s argued.',
       muted: 'This doesn’t crown a winner; it just means no obvious hole turned up. If something still ' +
@@ -940,11 +959,12 @@ function renderValid(mode, marked = {}, result = null, familyId = null) {
   const c = COPY[mode] || COPY.checked;
   const nodes = [
     ...paneHead('About how it’s argued, not who’s right', c.title, '',
-      { big: true, titleClass: 'title-valid' }),
+      { big: true, titleClass: c.green && 'title-valid' }),
     el('p', { className: 'pane-body', textContent: c.body }),
   ];
+  if (mode === 'short') nodes.push(noBlock(marked));
   if (mode !== 'skimmed') {
-    const scale = scaleBlock(result || {}, familyId);
+    const scale = scaleBlock(result || {}, familyId, mode === 'short');
     if (scale) nodes.push(scale);
   }
   // Earned means the user vouched for specific virtues; show them their own case.
@@ -958,29 +978,58 @@ function renderValid(mode, marked = {}, result = null, familyId = null) {
     }
   }
   nodes.push(el('p', { className: 'pane-body pane-body--muted', textContent: c.muted }));
-  nodes.push(restartRow());
-  mountDesk(nodes, 3, mode === 'earned' ? 'holds' : 'easy');
+  nodes.push(changeRow('done'));
+  mountDesk(nodes, 3, mode === 'earned' ? 'holds' : mode === 'short' ? 'unsure' : 'easy');
 }
 
-function renderCynic(why, rejectedFallacy) {
-  const body = why === 'rejected'
-    ? `You looked at whether it was ${rejectedFallacy.name} and decided it didn’t fit. ` +
-      'We won’t reach for a second-best label. The reasoning seems to hold, and checking it was the right move.'
-    : 'We couldn’t find a clear problem here. The reasoning seems to hold up.';
-  const nodes = [
-    ...paneHead('The result', 'No clear problem. It seems to hold up.', '',
-      { big: true, titleClass: 'title-valid' }),
-    el('p', { className: 'pane-body', textContent: body }),
+// The reader turned down the name we offered. That clears the name, not the argument, so nothing here says
+// "it holds up" for them. What they marked still stands, and the next step is theirs.
+function renderNotThat(f, familyId, marked) {
+  const g = el('div', { className: 'action-row' });
+  const moves = (DATA.families[familyId] || []).every((id) => DATA.fallacies[id]?.pick_label);
+  for (const [label, go] of [
+    [moves ? 'See the other moves' : 'Look at the checks again', () => renderChecklist(familyId)],
+    ['Look somewhere else', renderFamilyPick],
+    ['It looks fine to me', () => renderCleared(marked)],
+  ]) g.append(el('button', { className: 'btn btn-secondary', type: 'button', textContent: label, onclick: go }));
+  mountDesk([
+    ...paneHead('You made the call', 'Not that one, then.', '', { big: true }),
+    el('p', { className: 'pane-body', textContent:
+      `You looked at whether it was ${f.name} and decided it didn’t fit. We won’t reach for a second-best label.` }),
+    noBlock(marked),
+    el('p', { className: 'action-lead', textContent: 'Where to next?' }),
+    g, changeRow('open'),
+  ], 3, 'unsure');
+}
+
+// The reader weighed it and called it fine. Their call, said as theirs.
+function renderCleared(marked) {
+  mountDesk([
+    ...paneHead('You made the call', 'Your call: the point holds up.', '', { big: true, titleClass: 'title-valid' }),
+    el('p', { className: 'pane-body', textContent:
+      'You looked at what might be wrong and decided it doesn’t sink the argument. That’s a fair way to read it.' }),
+    noBlock(marked),
     el('p', { className: 'pane-body pane-body--muted', textContent:
-      'Checking was worth doing. Nothing here needs you to back down.' }),
-    restartRow(),
-  ];
-  mountDesk(nodes, 3, 'easy');
+      'You can still disagree with the conclusion. The fair way is to answer the actual point.' }),
+    changeRow('done'),
+  ], 3, 'easy');
 }
 
-function restartRow() {
-  const row = el('div', { className: 'pane-foot pane-foot--end' });
-  row.append(el('button', { className: 'btn btn-primary', type: 'button', textContent: 'Examine another →',
+// Every "no" the reader gave, echoed back, so no result can quietly drop one.
+function noBlock(marked) {
+  const said = (marked.denied || []).map(anyTellText).filter(Boolean);
+  if (!said.length) return null;
+  const shown = said.slice(0, 3);
+  return premiseBlock(`You answered “no” to ${said.length === 1 ? 'one check' : said.length + ' checks'}` +
+    `${said.length > shown.length ? `. Here are ${shown.length}` : ''}:`, shown, 'no');
+}
+
+// The foot of every result: back to the answers with nothing lost, and on to another argument. "Examine
+// another" is only the loud button when this one is finished ('done').
+function changeRow(another) {
+  const checks = receipt.checks && receipt.go[2];
+  const row = paneFoot({ back: { label: checks ? '← Change my answers' : '← Look again', onClick: checks || renderFamilyPick } });
+  if (another) row.append(el('button', { className: another === 'done' ? 'btn btn-primary' : 'link', type: 'button', textContent: 'Examine another →',
     'aria-label': 'Examine another', onclick: () => { argument = ''; renderStart(); } }));
   return row;
 }

@@ -116,7 +116,11 @@ body {
   .desk:not(.desk--start) .overhead { position: sticky; top: 0; }
   .desk:not(.desk--start) .stand { position: sticky; top: var(--over, 0); }
 }
-@media (min-width: 821px) and (max-width: 1080px) { .desk { --stand: 230px; --gap: 36px; } }
+@media (min-width: 821px) and (max-width: 1080px) {
+  .desk { --stand: 230px; --gap: 36px; }
+  .pick-row { grid-template-columns: 24px 1fr; row-gap: 2px; }
+  .pick-sub { grid-column: 2; }
+}
 
 /* The footing: the reader's own answers, laid under his feet. */
 .footing { display: flex; flex-direction: column; margin-top: -6px; }
@@ -144,6 +148,7 @@ body {
 .course.is-now, .course.is-done { position: relative; z-index: 1; }     /* ink edges sit over pale ones */
 .course.is-now { background: #fff; }
 .course.is-now .course-label { font-weight: 600; }
+.course.is-done .course-num { color: var(--ink); }
 .course.is-now .course-value { color: var(--ink-2); font-weight: 400; }
 .course.is-done { background: #d6d9d1; }                                 /* finished steps turn to steel */
 button.course { cursor: pointer; transition: background .15s ease; }
@@ -160,6 +165,7 @@ button.course:focus-visible { outline: 2px solid var(--ink); outline-offset: -3p
   font-variation-settings: "opsz" 40;
   color: var(--ink);
   text-wrap: pretty;
+  overflow-wrap: break-word;
   overflow-wrap: anywhere;
 }
 .rail-quote.clamped {
@@ -177,6 +183,10 @@ button.course:focus-visible { outline: 2px solid var(--ink); outline-offset: -3p
   max-height: 40dvh;
   overflow: auto;
   overscroll-behavior: contain;
+  /* a shade at the bottom edge while there is more to scroll to; the first layer covers it at the end */
+  background:
+    linear-gradient(transparent, var(--rail-bg) 60%) bottom / 100% 44px no-repeat local,
+    linear-gradient(transparent, rgba(33, 31, 26, .2)) bottom / 100% 16px no-repeat scroll;
 }
 .rail-quote:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .rail-note { display: flex; align-items: baseline; gap: 14px; margin-top: 2px; font: 12px/1.4 var(--font-ui); color: var(--ink-2); }
@@ -193,7 +203,7 @@ button.course:focus-visible { outline: 2px solid var(--ink); outline-offset: -3p
 }
 
 .kicker {
-  font: 600 11px/1 var(--font-mono);
+  font: 600 11px/1.4 var(--font-mono);
   letter-spacing: .14em;
   text-transform: uppercase;
   color: var(--ink-2);
@@ -307,7 +317,7 @@ button.course:focus-visible { outline: 2px solid var(--ink); outline-offset: -3p
 .link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 2px; }
 .link-back { color: var(--ink-2); }
 .link-toggle { font-size: 13px; color: var(--green-ink); padding: 14px 8px; min-height: 44px; }
-.rail-expand { font-size: 13px; color: var(--green-ink); padding: 4px 0; }
+.rail-expand { font-size: 13px; color: var(--green-ink); padding: 7px 0; }
 
 /* footers + action groups */
 .pane-foot {
@@ -347,18 +357,19 @@ button.course:focus-visible { outline: 2px solid var(--ink); outline-offset: -3p
   cursor: pointer;
   transition: background .15s ease;
 }
-.pick-row:hover { background: var(--suggest); }
+
 .pick-row:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
 .pick-row--suggested { background: var(--suggest); }
-.pick-row--suggested:hover { background: var(--suggest-hover); }
 .pick-row--fine { border-bottom: 1px dashed var(--hair); }
-.pick-row--fine:hover { background: #e9efe6; }
 .pick-num { font: 600 12px/1 var(--font-mono); color: var(--ink-3); }
-.pick-row--suggested .pick-num { color: var(--rust); }
 .pick-row--fine .pick-num { color: var(--green); }
 .pick-title { font: 600 14px/1.35 var(--font-ui); color: var(--ink); }
 .pick-row--fine .pick-title { color: var(--green); }
-.pick-badge { font: 600 11px/1 var(--font-ui); color: var(--rust); }
+.pick-badge { font: 600 11px/1 var(--font-ui); color: var(--ink-2); white-space: nowrap; }
+/* Pointing at a row looks the same on every row, and never looks like "suggested". Touch has no hover. */
+@media (hover: hover) {
+  .pick-row:hover, .seg-btn:not(.on):hover { box-shadow: inset 0 0 0 99px rgba(33, 31, 26, .045); }
+}
 .pick-sub { color: var(--ink-2); }
 
 /* ---------- the checks: white cards with a text-only segmented control ---------- */
@@ -399,8 +410,9 @@ button.course:focus-visible { outline: 2px solid var(--ink); outline-offset: -3p
 }
 .seg-effect { display: block; text-wrap: balance; margin-top: 4px; font-weight: 400; font-size: 12px; }
 .seg-btn + .seg-btn { border-left: 1px solid var(--edge); }
-.seg-btn:hover { background: rgba(33, 31, 26, .04); }
+
 .seg-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+.seg-btn.on:focus-visible { outline-color: #fff; outline-offset: -4px; }
 .seg-yes.on { background: var(--green); color: #fff; }
 .seg-no.on { background: var(--rust); color: #fff; }
 .seg-na.on { background: var(--ink-2); color: #fff; }
@@ -442,6 +454,7 @@ button.course:focus-visible { outline: 2px solid var(--ink); outline-offset: -3p
 .scale-ends {
   display: grid;
   grid-template-columns: minmax(6rem, 10rem) 1fr 4.5rem;
+  gap: 12px;
   margin-top: -2px;
 }
 .scale-ends-mid { grid-column: 2; display: flex; justify-content: space-between; }
@@ -473,7 +486,8 @@ button.course:focus-visible { outline: 2px solid var(--ink); outline-offset: -3p
 
 /* ---------- teaching ---------- */
 .teach { max-width: 44rem; margin: 0 0 22px; font: 14px/1.55 var(--font-ui); color: var(--ink); }
-.teach-summary { cursor: pointer; font: 600 13px/1 var(--font-ui); color: var(--green-ink); }
+.teach-summary { cursor: pointer; font: 600 13px/1 var(--font-ui); color: var(--green-ink); padding: 8px 0; }
+.teach-summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 2px; }
 .teach-body { color: var(--ink-2); margin: 10px 0 0; }
 .teach-aside { color: var(--ink-3); }
 .teach-check {
@@ -494,8 +508,8 @@ button.course:focus-visible { outline: 2px solid var(--ink); outline-offset: -3p
 @media (forced-colors: active) {
   .btn { border: 1px solid ButtonText; }
   .seg-btn.on { forced-color-adjust: none; background: Highlight; color: HighlightText; }
-  .scale-line, .scale-tick, .scale-dot { forced-color-adjust: none; background: CanvasText; }
-  .scale-dot { background: Highlight; }
+  .scale .scale-line, .scale .scale-tick, .scale .scale-dot { forced-color-adjust: none; background: CanvasText; }
+  .scale .scale-dot { background: Highlight; }
 }
 
 /* ---------- narrow: same structure, he stands beside the question (<= 820px) ---------- */
@@ -507,7 +521,7 @@ button.course:focus-visible { outline: 2px solid var(--ink); outline-offset: -3p
   .brand-mark { font-size: 11px; }
   .brand-tag { display: none; }
   .brand-step { display: block; margin-left: auto; font: 600 11px/1 var(--font-mono); color: var(--ink-2); }
-  .brand .restart { display: block; margin: 0; padding: 6px 0; font-size: 12px; }
+  .brand .restart { display: block; margin: 0; padding: 10px 0; margin: -4px 0; font-size: 12px; }
   .rail-quote { font-size: 17px; font-variation-settings: "opsz" 30; }
   .beam { height: 13px; border-width: 2px; }
   .beam-mark { left: calc(12px + var(--stand) * .866); width: 14px; height: 14px; margin: -7px 0 0 -7px; border-width: 2px; }
@@ -515,12 +529,13 @@ button.course:focus-visible { outline: 2px solid var(--ink); outline-offset: -3p
   .paste-row .btn { justify-self: end; }
 
   /* He floats, so the question wraps beside him and the choices take the full width below. */
-  .stand { z-index: 1; float: left; width: var(--stand); margin: 0 14px 4px -8px; }
-  .steely { margin-top: 5px; }         /* the pinned header sits over him here, so keep his hands below the beam */
+  .stand { float: left; width: var(--stand); margin: 0 14px 4px -8px; }
+  .scrolled .stand { z-index: 1; }     /* he slides behind the pinned header, never over their words (ui.js) */
+  .paste-row .paste { max-height: 12rem; }
   .footing { display: none; }
   .pane { padding-top: 18px; }
   .picker, .checks, .scale, .premises, .teach, .pane-foot, .action-row, .example { clear: left; }
-  .pane-title { font-size: 23px; }
+  .pane-title { font-size: 23px; display: flow-root; text-wrap: balance; }   /* a column beside him, never wrapped under */
   .pane-title--big { font-size: 25px; margin-bottom: 14px; }
   .pane-title--hero { font-size: 26px; }
   .pane-intro, .pane-intro--wide, .pane-gloss, .pane-body, .example, .paste { max-width: 100%; }
@@ -540,7 +555,7 @@ button.course:focus-visible { outline: 2px solid var(--ink); outline-offset: -3p
   .seg-btn { flex: 1 1 auto; padding: 9px 4px; }
 
   .scale-row { grid-template-columns: minmax(4.5rem, 8rem) 1fr 3.6rem; gap: 8px; }
-  .scale-ends { grid-template-columns: minmax(4.5rem, 8rem) 1fr 3.6rem; }
+  .scale-ends { grid-template-columns: minmax(4.5rem, 8rem) 1fr 3.6rem; gap: 8px; }
   .pane-foot { max-width: 100%; }
 }
 @media (max-width: 820px) and (min-height: 501px) {

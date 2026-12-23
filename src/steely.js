@@ -20,10 +20,10 @@ const REST = {
 export const POSES = {
   input:     { ...REST, tx: 9, bend: -3, rx: 96, ry: 72, rr: 24, ro: 1, rex: 88, rey: 120, gx: 4, gy: -4,
                smile: 7, mw: 9.5, mo: 1, bl: 3, br: 3 },
-  family:    { ...REST, tx: -13, bend: 4, rx: 27, ry: 142, rr: 52, rex: 98, rey: 186, gx: 5, gy: -1,
+  family:    { ...REST, tx: -13, bend: 4, rx: 27, ry: 142, rr: 52, rex: 112, rey: 180, gx: 5, gy: -1,
                bl: -1, br: 7, smile: 1.5, mw: 6.5, skew: 2 },
   checklist: { ...REST, gx: 4, gy: 2, bl: 1, br: 1 },
-  gap:       { ...REST, tx: 12, bend: -3, rx: 89, ry: 78, rr: 50, ro: 1, rex: 82, rey: 126, gx: 5, gy: -4,
+  gap:       { ...REST, tx: 12, bend: -3, rx: 89, ry: 78, rr: 20, ro: 1, rex: 82, rey: 126, gx: 5, gy: -4,
                bl: 2, br: 2, tilt: 5, smile: 1.2, mw: 6, skew: -1 },
   confirmed: { ...REST, tx: 3, bend: -1, gx: 3, gy: -2, bl: 3, br: 3, tilt: 3, smile: 3, mw: 7 },
   holds:     { ...REST, top: 55, rx: 59, ry: 150, rr: 6, rex: 112, rey: 115,
@@ -209,7 +209,7 @@ function paint() {
 let seen = true, eyes = null;
 const settle = () => { for (const k in me) { me[k].x = me[k].to; me[k].v = 0; } paint(); };
 const onSeen = (list) => {
-  seen = list.at(-1).isIntersecting;
+  seen = list[list.length - 1].isIntersecting;
   if (seen) wake(); else { cancelAnimationFrame(raf); raf = 0; settle(); }
 };
 function wake() { if (!raf && g && seen) { last = 0; raf = requestAnimationFrame(tick); } }
@@ -259,7 +259,7 @@ const ANSWER = {
 };
 const UNDO = { tx: -5, bl: 2, br: 2 };                                         // fair enough, take it back
 const PEEK = { top: -10, hips: -9, bl: 4, br: 4 };                             // up on his toes to see more
-const HEFT = { sag: 5, top: 10, bend: 3, gx: [0], gy: [-6], bl: 3, br: 0, smile: 1 };      // the whole argument, unfolded
+const HEFT = { top: 10, bend: 3, gx: [0], gy: [-6], bl: 3, br: 0, smile: 1 };      // the whole argument, unfolded
 const READY = { tx: -9, rx: [76], ry: [34], rr: [14], ro: [0], rex: [90], rey: [88], sag: 3 };
 const EMPTY = { ...PALM, tx: [-4], mo: [0], smile: -3, skew: 2, tilt: 2 };
 // Weighing one possibility against the next: he tips the other way each time. Every row gets the same

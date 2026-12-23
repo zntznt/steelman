@@ -98,8 +98,8 @@ works in three moves:
    family — but it only suggests; it never decides. See `suggestFamily`.)
 
 2. **You answer each "Does it…?" question** with "Yes" (the good thing), "No",
-   or "Doesn't apply" (no signal). Each answer says what it does: "counts for it," "counts against it,"
-   or "won't count." Each question is framed as a *virtue a healthy argument has*, so:
+   or "Doesn't apply" (no signal). Each answer says what it does: "it's fair here," "it falls short,"
+   or "skip this one." Each question is framed as a *virtue a healthy argument has*, so:
    - "Yes" = evidence *against the specific fallacy this question targets*, not, by itself,
      that the argument is fine overall.
    - "No" = evidence *for* that fallacy.
@@ -144,7 +144,7 @@ if nothing beats innocence, the argument **holds up**.
 
 | Verdict | What it means | How it's reached |
 |---|---|---|
-| **Holds up (earned)** | You confirmed real virtues and nothing failed enough | No fallacy beat innocence; you affirmed ≥2 virtues (`valid_earned`) |
+| **Holds up (earned)** | You confirmed real virtues and nothing failed enough | No fallacy beat innocence; you affirmed ≥2 virtues and denied none (`valid_earned`) |
 | **Holds up (checked)** | You looked, nothing rose above the doubt | No fallacy beat innocence; few/no affirmations (`cynic_valid`) |
 | **A weak spot — looks like X** | One fallacy clearly beat both innocence and the runner-up | All three gates passed (`accuse`) |
 | **Not enough to be sure** | Something's there, but no single fallacy dominates | Beat innocence but not the runner-up, or 2+ distinct fallacies implicated (`inconclusive_lean`) |

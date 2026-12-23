@@ -299,4 +299,30 @@ ok('m-6: dev warning fires on a typo qid, stays silent on a valid off-topic qid'
 }
 ok('the scale agrees with every verdict, and crossing without a name only happens on a tie');
 
+// ---- "argued fairly" is only for arguments the reader found nothing wrong with ----
+{
+  for (const [familyId, fids] of Object.entries(data.families)) for (const f of fids) {
+    const q = data.tells[f].map((t) => t.qid);
+    for (const no of q) {
+      const r = scoreChecklist(data, { familyId, denied: [no], affirmed: q.filter((x) => x !== no), seed: 1 });
+      assert.notEqual(r.kind, 'valid_earned', `${f}: a "no" vanished behind "argued fairly"`);
+      assert.notEqual(r.kind, 'accuse', `${f}: one "no" must never name a weak spot`);
+    }
+    assert.equal(scoreChecklist(data, { familyId, affirmed: q, seed: 1 }).kind, 'valid_earned', `${f}: all yes must earn it`);
+  }
+}
+ok('one "no" is never hidden by the best verdict, and all "yes" always earns it');
+
+// ---- the last question must be one where yes means the weak spot is there ----
+// It sits above "Yes, that fits." Eleven were once worded the other way round, so honest readers confirmed
+// the opposite of what they meant, and seven more asked an either/or that yes and no cannot answer.
+{
+  const healthy = /\b(stay fixed|actually lead to|keep one consistent|only be read one way|preserve the statement|fair, ordinary way|substantial and relevant|single shared standard|engage the topic|criticism answered, rather)\b/;
+  for (const f of read('data/fallacies.json').fallacies) {
+    assert.doesNotMatch(f.confirm_check, healthy, `${f.id}: yes would mean the argument is fine`);
+    assert.doesNotMatch(f.confirm_check, /: is (it|there)\b|, or (was|just)\b|: does the person/, `${f.id}: an either/or question`);
+  }
+}
+ok('every last question can be answered yes when the weak spot is there');
+
 console.log(`\n${passed} checks passed.`);

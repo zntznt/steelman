@@ -502,10 +502,12 @@ export function scoreChecklist(data, { familyId, affirmed = [], denied = [], see
   // If they mostly skipped / denied-but-not-enough, it's merely not-defeated → cynic_valid. ≥2
   // affirmations is the bar for "earned" (one tick is a weak vouch). Count only THIS family's own
   // tells: an off-topic affirmation (only reachable by a direct API caller, never the UI) must not
-  // earn the "positively justified" label for a family it didn't vouch for.
+  // earn the "positively justified" label for a family it didn't vouch for. And a "no" the reader gave
+  // must never vanish behind "argued fairly": one denied virtue keeps it at not-defeated.
   const famTellSet = new Set(famIds.flatMap((f) => (data.tells[f] || []).map((t) => t.qid)));
   const ownAffirmed = [...affirmedSet].filter((q) => famTellSet.has(q)).length;
-  const holdsUpKind = ownAffirmed >= 2 ? 'valid_earned' : 'cynic_valid';
+  const ownDenied = [...deniedSet].some((q) => famTellSet.has(q));
+  const holdsUpKind = ownAffirmed >= 2 && !ownDenied ? 'valid_earned' : 'cynic_valid';
 
   // m-6: warn (dev only) if an affirmed/denied qid isn't a real question at all — that's a typo, and
   // the qid would otherwise vanish silently and read as "holds up". A qid that IS a valid question

@@ -1909,7 +1909,7 @@
     {
       "id": "relevance",
       "name": "It goes after the person, not the point",
-      "prompt": "It answers who is talking, or changes the subject, instead of the actual claim. Like: “you would say that, you failed a class.”"
+      "prompt": "It answers who is talking, or changes the subject, instead of the actual claim. Like: “you would say that, you work there.”"
     },
     {
       "id": "appeals",
