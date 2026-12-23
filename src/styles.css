@@ -289,8 +289,6 @@ button.course:focus-visible { outline: 2px solid var(--ink); outline-offset: -3p
 }
 .btn-primary { background: var(--ink); color: var(--page); }
 .btn-primary:hover { background: #322f28; }
-.btn-rust { background: var(--rust); color: #fff; }
-.btn-rust:hover { background: #75291d; }
 .btn-secondary { background: transparent; color: var(--ink); border: 1px solid var(--edge); padding: 13px 23px; }
 .btn-secondary:hover { background: var(--suggest); border-color: var(--ink-2); }
 .btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
@@ -391,7 +389,7 @@ button.course:focus-visible { outline: 2px solid var(--ink); outline-offset: -3p
 }
 .seg-btn {
   font: 600 13px/1 var(--font-ui);
-  padding: 12px 16px;
+  padding: 8px 14px;
   min-height: 44px;
   border: none;
   background: transparent;
@@ -399,6 +397,7 @@ button.course:focus-visible { outline: 2px solid var(--ink); outline-offset: -3p
   cursor: pointer;
   transition: background .15s ease, color .15s ease;
 }
+.seg-effect { display: block; text-wrap: balance; margin-top: 4px; font-weight: 400; font-size: 12px; }
 .seg-btn + .seg-btn { border-left: 1px solid var(--edge); }
 .seg-btn:hover { background: rgba(33, 31, 26, .04); }
 .seg-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
@@ -538,7 +537,7 @@ button.course:focus-visible { outline: 2px solid var(--ink); outline-offset: -3p
   .check-card { gap: 12px; }
   .check-q { min-width: 0; flex: 1 1 100%; }
   .seg { width: 100%; }
-  .seg-btn { flex: 1; padding: 12px 8px; }
+  .seg-btn { flex: 1 1 auto; padding: 9px 4px; }
 
   .scale-row { grid-template-columns: minmax(4.5rem, 8rem) 1fr 3.6rem; gap: 8px; }
   .scale-ends { grid-template-columns: minmax(4.5rem, 8rem) 1fr 3.6rem; }

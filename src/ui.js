@@ -6,7 +6,7 @@
 // under it, the reader's answers stack up as his footing, and the questions sit beside him.
 //
 // Flow: paste -> (cue scan suggests a family) -> pick a family -> confirm the argument's virtues
-//       (yes it does this / no it falls short / doesn't apply) -> tentative + teaching verdict.
+//       (yes / no / doesn't apply) -> tentative + teaching verdict.
 
 import { loadData, scoreChecklist, suggestFamily, suggestBucket, suggestMoves, reachOf } from './engine.js';
 import { mount as mountSteely } from './steely.js';
@@ -118,7 +118,7 @@ function mountDesk(paneNodes, now, pose, load) {
 // He stays under the beam while a long page scrolls, so the page needs to know how tall the overhead is.
 const sized = new ResizeObserver(([e]) => document.documentElement.style.setProperty('--over', `${e.target.offsetHeight}px`));
 
-const STEP_LABELS = ['Where to look', 'Which move', 'Two checks', 'The verdict'];
+const STEP_LABELS = ['Where to look', 'Which move', 'The checks', 'The verdict'];
 
 // The footing: the reader's own answers, stacked under his feet as they are given. A finished step is a
 // button that reopens it.
@@ -468,17 +468,20 @@ function renderMovePick(familyId) {
 // ---------- the tri-state segmented control (shared by all checks screens) ----------
 // Replaces the old emoji chips with a text-only segmented control: one wrapper, three buttons.
 // Clicking a selected option deselects it (tri-state toggle). Keeps the aria-pressed + full aria-label.
+// Every question asks about something fair, so "no" is the one that finds a problem. Readers kept getting
+// that backwards, so each answer says out loud what it does.
 function checkCard(row, choice, onChange) {
-  const mkBtn = (kind, label, cls) => {
-    const b = el('button', { className: `seg-btn ${cls}`, type: 'button', textContent: label });
-    b.setAttribute('aria-label', `${label}: ${row.text}`);
+  const mkBtn = (kind, label, effect, cls) => {
+    const b = el('button', { className: `seg-btn ${cls}`, type: 'button' }, label,
+      el('span', { className: 'seg-effect', textContent: effect }));
+    b.setAttribute('aria-label', `${label}, ${effect}: ${row.text}`);
     b.setAttribute('aria-pressed', 'false');
     b.onclick = () => { choice[row.qid] = choice[row.qid] === kind ? undefined : kind; refresh(); onChange?.(); };
     return b;
   };
-  const yes = mkBtn('has', 'Yes, it does', 'seg-yes');
-  const no = mkBtn('lacks', 'No, it doesn’t', 'seg-no');
-  const na = mkBtn('na', 'Doesn’t apply', 'seg-na');
+  const yes = mkBtn('has', 'Yes', 'counts for it', 'seg-yes');
+  const no = mkBtn('lacks', 'No', 'counts against it', 'seg-no');
+  const na = mkBtn('na', 'Doesn’t apply', 'won’t count', 'seg-na');
   function refresh() {
     for (const [b, k] of [[yes, 'has'], [no, 'lacks'], [na, 'na']]) {
       const on = choice[row.qid] === k;
@@ -515,9 +518,9 @@ function renderMoveConfirm(familyId, fid) {
   };
 
   const nodes = [
-    ...paneHead(f.pick_label, 'Two quick checks on that.',
-      'Mark “yes” if the argument does this fair thing, “no” if it falls short. A ' +
-      '“no” is the weak spot. Marking an honest “no” isn’t being harsh; it’s just noticing.'),
+    ...paneHead(f.pick_label, `${tells.length === 2 ? 'Two' : 'Three'} quick checks on that.`,
+      'Each one asks about something a fair argument does. Answer what you see. An honest “no” isn’t ' +
+      'being harsh; it’s just noticing.'),
     list,
     paneFoot({ back: { label: '← Other moves', onClick: () => renderMovePick(familyId) },
       primary: { label: 'See the result →', onClick: see } }),
@@ -532,12 +535,13 @@ function renderMoveMiss(familyId, fid) {
   const nodes = [
     ...paneHead('Hmm', 'That might not be the move.', ''),
     el('p', { className: 'pane-body', textContent:
-      `You didn’t mark a shortfall for “${f.pick_label}”, so it may not be what’s going on ` +
+      `You didn’t answer “no” to any check for “${f.pick_label}”, so it may not be what’s going on ` +
       'here. Want to look at the other moves, or is it genuinely fine?' }),
     (() => {
       const g = el('div', { className: 'action-row' });
-      g.append(el('button', { className: 'btn btn-primary', type: 'button',
-        textContent: 'See the other moves →', onclick: () => renderMovePick(familyId) }));
+      // Same weight for both, so the page never leans toward finding a fault.
+      g.append(el('button', { className: 'btn btn-secondary', type: 'button',
+        textContent: 'See the other moves', onclick: () => renderMovePick(familyId) }));
       g.append(el('button', { className: 'btn btn-secondary', type: 'button',
         textContent: 'It looks fine to me',
         onclick: () => renderVerdict(scoreChecklist(DATA, { familyId: 'none' }), null, {}) }));
@@ -578,8 +582,8 @@ function renderMakeSure(familyId, fid, priorDenied = [], leanBack = null) {
 
   const nodes = [
     ...paneHead('A closer look', `Is it ${article(f.name)} ${f.name}?`,
-      'A few checks on just this one. Mark “yes” if the argument does the fair thing, ' +
-      '“no” if it falls short. If it does them all, it holds up here, and you’ll have made sure.'),
+      'A few checks on just this one. Each asks about something a fair argument does. If it does them ' +
+      'all, it holds up here, and you’ll have made sure.'),
     list,
     paneFoot({ back: { label: '← Back', onClick: back },
       primary: { label: 'See the result →', onClick: see } }),
@@ -629,9 +633,8 @@ function renderChecklist(familyId) {
 
   const nodes = [
     ...paneHead(familyName(familyId), 'Here’s what a fair argument would do. Does this one?',
-      'Mark “yes” if it does that, “no” if it falls short there. Marking an honest ' +
-      '“no” isn’t being harsh; it’s just noticing. That’s where a weak spot would ' +
-      'be. Answer the ones you can; many won’t apply, and that’s fine.'),
+      'Answer what you see. An honest “no” isn’t being harsh; it’s just noticing. Answer the ones ' +
+      'you can; many won’t apply, and that’s fine.'),
     list,
   ];
 
@@ -825,7 +828,8 @@ function renderAccuse(result, marked = {}, familyId = null) {
     `${f.confirm_check} You’re the judge of whether it fits.` }));
 
   const actions = el('div', { className: 'action-row' });
-  const yes = el('button', { className: 'btn btn-rust', type: 'button', textContent: 'Yes, that fits' });
+  // Same weight for both: agreeing with us must not look like the expected answer.
+  const yes = el('button', { className: 'btn btn-secondary', type: 'button', textContent: 'Yes, that fits' });
   const no = el('button', { className: 'btn btn-secondary', type: 'button', textContent: 'No, that’s not it' });
   yes.onclick = () => renderConfirmed(f);
   no.onclick = () => renderCynic('rejected', f);
