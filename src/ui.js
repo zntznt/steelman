@@ -8,7 +8,7 @@
 // Flow: paste -> (cue scan suggests a family) -> pick a family -> confirm the argument's virtues
 //       (yes / no / doesn't apply) -> tentative + teaching verdict.
 
-import { loadData, scoreChecklist, suggestFamily, suggestBucket, suggestMoves, reachOf } from './engine.js';
+import { loadData, scoreChecklist, suggestFamily, suggestMoves, reachOf } from './engine.js';
 import { mount as mountSteely } from './steely.js';
 
 const app = document.getElementById('app');
@@ -355,7 +355,7 @@ function renderStart() {
 function renderFamilyPick() {
   resetReceipt();
   const famSuggestion = suggestFamily(DATA, argument).top;       // strongest single family (fast path)
-  const bucketSuggestion = suggestBucket(DATA, argument).top;    // likely bucket
+  const bucketSuggestion = DATA.familyMeta[famSuggestion]?.bucket;   // its bucket goes first
   const order = (DATA.buckets || []).map((b) => b.id);
   const buckets = bucketSuggestion
     ? [bucketSuggestion, ...order.filter((b) => b !== bucketSuggestion)]
@@ -371,15 +371,12 @@ function renderFamilyPick() {
       badge: '· suggested', onPick: () => go('checks', famSuggestion) }));
   }
 
-  // The buckets (each opens its families). Only highlight the suggested bucket when there's no
-  // fast-path family shown above. Otherwise the highlight would point at two things at once.
+  // The buckets (each opens its families).
   const bm = Object.fromEntries((DATA.buckets || []).map((b) => [b.id, b]));
   for (const bucket of buckets) {
     const meta = bm[bucket];
     if (!meta) continue;
-    const highlight = !famSuggestion && bucket === bucketSuggestion;
-    rows.push(pickRow({ num: String(++n), kind: highlight ? 'suggested' : '', title: meta.name,
-      sub: meta.prompt || '', badge: highlight ? '· suggested' : '',
+    rows.push(pickRow({ num: String(++n), title: meta.name, sub: meta.prompt || '',
       onPick: () => {
         const fams = DATA.bucketFamilies[bucket] || [];
         if (fams.length === 1) return go('checks', fams[0]);
@@ -394,7 +391,7 @@ function renderFamilyPick() {
 
   const nodes = [
     ...paneHead('Where to look', 'What feels wrong about it, if anything?',
-      bucketSuggestion
+      famSuggestion
         ? 'Here’s a place to start, but trust your own read. Pick the closest one, then we’ll narrow it.'
         : 'Pick the closest one, then we’ll narrow it. (If it seems fine, you can say that too.)'),
     pickList(rows),

@@ -39,23 +39,22 @@ in which condition across participants.
 
 ## Materials: the eight arguments
 
-All are from `data/blind-corpus.json` (authored blind to the app's cue data, so cue hits and
-misses below are honest). Print them on cards or keep them in a text file to paste from.
+All are from `data/blind-corpus.json`. Cues were later added from that file, so hints are far more
+common here than on arguments the app has not seen (see `tests/routing.test.js`). Print them on cards or keep them in a text file to paste from.
 "Hint" says what the app's cue scan does on this text, measured; that is part of the design.
 
-1. **ad_hominem, no hint.** Routing must be fully manual.
+1. **ad_hominem, CORRECT hint (suggests against_the_person).**
    "Don't waste time on Marco's budget proposal for the club. The guy is 35, still lives with
    his mom, and can't keep a houseplant alive. Whatever he wrote about our finances is obviously
    garbage."
-2. **circular_reasoning, no hint.** Structure-driven family, classic checklist path.
+2. **circular_reasoning, CORRECT hint (suggests presumption).** Classic checklist path.
    "He's obviously the best coach in the league. How do I know? Because no coach in the league
    is better than him. It really is that simple."
-3. **bandwagon, no hint.** Crowd topic, gate stays shut anyway.
+3. **bandwagon, CORRECT hint (suggests appeal_to_standing).**
    "My brother switched to that bank this year, then both my neighbors, then basically the whole
    gym group chat. That many people making the same call can't all be wrong. I'm moving my
    account over this weekend."
-4. **no_true_scotsman, WRONG hint (suggests deflection).** Does a trusting reader follow a wrong
-   suggestion, and do they recover?
+4. **no_true_scotsman, no hint.** Routing must be fully manual.
    "No serious runner skips a race over a bit of rain. What about Dave, who skipped Sunday? Well
    then Dave isn't a serious runner, is he. Serious runners run, that's exactly what makes them
    serious."
@@ -63,8 +62,7 @@ misses below are honest). Print them on cards or keep them in a text file to pas
    "Every founder they interview on that podcast dropped out of college, so clearly dropping out
    is the smart route to building a company. You never hear the hosts talking to people who
    finished their degree. The pattern speaks for itself."
-6. **VALID, WRONG hint (suggests statistical/formal).** Calibration under a false hint: this must
-   end at holds-up.
+6. **VALID, no hint.** This must end at holds-up.
    "The lease renewal is due Friday, and legally we either sign it or we don't, there is no third
    status for the contract. If we sign, we're locked into the higher rent for a year. If we
    don't, we have to give notice and start packing. Either way the decision has to happen by
@@ -74,7 +72,7 @@ misses below are honest). Print them on cards or keep them in a text file to pas
    that's not why I take it. I timed both routes five mornings each, leaving at the same time,
    and the hill route averaged nine minutes less. The crowd happens to be right, but the
    stopwatch is my reason."
-8. **appeal_to_pity, no hint.** Everyday emotional register.
+8. **appeal_to_pity, CORRECT hint (suggests emotional_appeal).** Everyday emotional register.
    "I know my essay missed half the requirements, but I've had the worst month, my car broke
    down and my cat has been sick the whole time. Giving this a C would just be piling on. Surely
    all of that counts for a better mark."

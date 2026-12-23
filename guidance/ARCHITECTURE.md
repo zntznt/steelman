@@ -7,7 +7,7 @@ entirely in the browser and is hosted on GitHub Pages. Everything the engine kno
 > **The live flow is the positive-first checklist (v2), presented as one structure** (the argument
 > rests on a beam, Steely the mascot holds it up, the reader's answers stack under his feet, and the
 > flow runs beside him; see `src/ui.js`, `src/styles.css`, and `mascot/README.md`). The UI drives:
-> paste → `suggestBucket()`/`suggestFamily()` scan for keyword cues and suggest a bucket or family
+> paste → `suggestFamily()` scans for keyword cues and suggests a family only when two separate ones match
 > (user overrides freely) → the user picks a bucket, then a family within it (or "Nothing, it seems
 > sound") → for families with authored move content, `suggestMoves()` surfaces the 2-3 likely sibling
 > fallacies as a "which of these is it doing?" pick before the checks; families without move content
@@ -57,7 +57,7 @@ steelman/
 │   └── steely.test.js       # the mascot never favors an answer or drops the argument
 ├── tools/                  # dev scripts, not shipped to the app
 │   ├── merge-catalog.mjs    # merges a catalog-expansion result into data/{fallacies,questions,families}.json
-│   ├── routing-measure.mjs  # measures suggestFamily/suggestBucket/suggestMoves accuracy on a labeled corpus
+│   ├── routing-measure.mjs  # measures suggestFamily/suggestMoves accuracy on a labeled corpus
 │   └── wrongroom-sweep.mjs  # checks no family/answer combination ever misaccuses
 └── guidance/               # these docs (plus dated panel/audit reports and investigation
                              #   writeups not listed here; see the guidance/ folder directly)
@@ -84,7 +84,7 @@ data/*.json ──fetch──▶ engine.loadData() ──▶ DATA (validated, ca
                                                   │
                                      ui.boot() renders the start screen
                                                   │
-                user pastes → suggestBucket()/suggestFamily() suggest, user picks a bucket then family
+                user pastes → suggestFamily() may suggest, user picks a bucket then family
                                                   │
                 (families with move content) suggestMoves() suggests, user picks a move
                                                   │
@@ -135,7 +135,6 @@ math in [ENGINE-SPEC.md](ENGINE-SPEC.md).
 loadData(fallaciesJSON, questionsJSON, fixturesJSON?, familiesJSON?) // validate + precompute → data
 
 // called by the live UI:
-suggestBucket(data, text)   // → {top, ...} likely bucket, or top:null if the scan is unsure
 suggestFamily(data, text)   // → {top, ...} likely single family (the fast path), or top:null
 suggestMoves(data, familyId, text) // → {surfaced, allZero} likely sibling fallacies in a family
 scoreChecklist(data, {familyId, affirmed?, denied?}) // → {kind, fallacy?, leanFallacy?, beliefs}

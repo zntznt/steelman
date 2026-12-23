@@ -7,7 +7,7 @@
 // identify which family of fallacies an argument belongs to?
 //
 // The blind corpus is "authored blind" — written without reading any repo data.
-// This is the only held-out routing measurement set. Do not mine it for cues.
+// The blind sets are held out for measurement. Do not mine them for cues.
 
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -192,6 +192,17 @@ for (const [fam, total] of Object.entries(v2.familyTotals).sort()) {
     ok(`${fam} (${famName}): ${hits}/${total}=${(100*rate).toFixed(0)}% — ≥80% floor`);
   }
 }
+
+// Gate 4: the goodwill gate. Fair arguments must not be nudged toward a weak spot, and a hint on a flawed
+// one must be right more often than wrong. Silence is fine: the reader still sees every choice.
+const v3 = testCorpus('v3', read('data/blind-corpus-3.json'));
+const v3Hints = v3.correctFamilyTop1 + v3.misrouted.length;
+console.log(`  v3, unseen: fair arguments nudged ${v3.validRouted}/${v3.valid.length}. Flawed: ${v3.correctFamilyTop1} right, ${v3.misrouted.length} wrong of ${v3.totalF}`);
+const nudged = v2.validRouted + v3.validRouted, fair = v2.valid.length + v3.valid.length;
+if (nudged <= 1) ok(`fair arguments nudged: ${nudged}/${fair} (threshold: 1)`);
+else failures.push(`${nudged}/${fair} fair arguments were nudged toward a weak spot (threshold: 1)`);
+if (v3.misrouted.length * 2 <= v3Hints) ok(`unseen flawed arguments: ${v3.correctFamilyTop1} of ${v3Hints} hints right`);
+else failures.push(`only ${v3.correctFamilyTop1} of ${v3Hints} hints on unseen arguments were right`);
 
 if (failures.length > 0) {
   console.error('\nFAILURES:');
