@@ -12,7 +12,7 @@ entirely in the browser and is hosted on GitHub Pages. Everything the engine kno
 > sound") → for families with authored move content, `suggestMoves()` surfaces the 2-3 likely sibling
 > fallacies as a "which of these is it doing?" pick before the checks; families without move content
 > go straight to the checklist → a checklist of that family's (or picked move's) **virtues** (what a
-> sound argument does), each marked "Yes, it does" / "No, it doesn't" / "Doesn't apply" →
+> sound argument does), each marked "Yes" / "No" / "Doesn't apply" →
 > `scoreChecklist()` feeds the Bayesian engine and returns a tentative+teaching verdict.
 >
 > The sequential, Akinator-style interview (`status()`/`pickNextQuestion()`/`answer()`) is still in
@@ -20,8 +20,8 @@ entirely in the browser and is hosted on GitHub Pages. Everything the engine kno
 > (~6/13 reliably); the checklist catches 13/13 on two denied virtues because the user routes and all
 > evidence enters at once. See `tests/checklist.test.js` for the live contract.
 >
-> **Positive validation is the goodwill thesis realized:** marking a virtue "Yes, it does" is evidence
-> FOR the argument (the engine answers that question "no"); marking it "No, it doesn't" is evidence
+> **Positive validation is the goodwill thesis realized:** marking a virtue "Yes" is evidence
+> FOR the argument (the engine answers that question "no"); marking it "No" is evidence
 > for the fallacy ("yes"); "Doesn't apply" (like skipping) is no signal. The user confirms soundness
 > like a fair juror and can actively defend an argument, guilt only emerges where a virtue is marked
 > absent. `data/families.json` holds the bucket/family metadata, routing cues, and per-fallacy virtue
@@ -83,7 +83,7 @@ data/*.json ──fetch──▶ engine.loadData() ──▶ DATA (validated, ca
                                                   │
                 (families with move content) suggestMoves() suggests, user picks a move
                                                   │
-                user marks each check "Yes, it does" / "No, it doesn't" / "Doesn't apply"
+                user marks each check "Yes" / "No" / "Doesn't apply"
                                                   │
                                 scoreChecklist() ──▶ {kind, fallacy?, leanFallacy?, beliefs}
                                                   │

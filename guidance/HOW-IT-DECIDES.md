@@ -97,11 +97,12 @@ works in three moves:
    beat a few near-neighbors, not a crowd. (A typed argument also runs a keyword scan to *suggest* a
    family — but it only suggests; it never decides. See `suggestFamily`.)
 
-2. **You answer each "Does it…?" question** with "Yes, it does" (the good thing), "No, it doesn't",
-   or "Doesn't apply" (no signal). Each question is framed as a *virtue a healthy argument has*, so:
-   - "Yes, it does" = evidence *against the specific fallacy this question targets*, not, by itself,
+2. **You answer each "Does it…?" question** with "Yes" (the good thing), "No",
+   or "Doesn't apply" (no signal). Each answer says what it does: "counts for it," "counts against it,"
+   or "won't count." Each question is framed as a *virtue a healthy argument has*, so:
+   - "Yes" = evidence *against the specific fallacy this question targets*, not, by itself,
      that the argument is fine overall.
-   - "No, it doesn't" = evidence *for* that fallacy.
+   - "No" = evidence *for* that fallacy.
 
 3. **Each fallacy is scored in its own private two-way contest** — just *that fallacy vs. VALID*,
    using only *its own* questions (`scoreFallacy`). This is the important subtlety: if you honestly
