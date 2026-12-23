@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { loadData, scoreChecklist, suggestFamily } from '../src/engine.js';
+import { loadData, scoreChecklist, suggestFamily, reachOf, CONFIG } from '../src/engine.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..');
@@ -270,5 +270,33 @@ ok('suggestFamily routes typical arguments by cue, and stays silent on a sound o
   assert.equal(grab('q_evidence_or_assertion'), false, 'a valid question that just isn’t this family’s tell must NOT warn');
 }
 ok('m-6: dev warning fires on a typo qid, stays silent on a valid off-topic qid');
+
+// ---- the line scale must tell the same story as the verdict ----
+{
+  let ties = 0;
+  for (const [familyId, fids] of Object.entries(data.families)) {
+    const tells = [...new Set(fids.flatMap((f) => data.tells[f].map((t) => t.qid)))];
+    const sets = [tells, ...tells.map((q) => [q]), ...fids.map((f) => data.tells[f].map((t) => t.qid))];
+    for (const denied of sets) for (const affirmed of [[], tells.filter((q) => !denied.includes(q))]) {
+      const r = scoreChecklist(data, { familyId, affirmed, denied, seed: 1 });
+      const [lead, next = 0] = fids.map((f) => r.beliefs[f]).sort((a, b) => b - a);
+      const crossed = Math.max(...fids.map((f) => reachOf(r.beliefs, f))) >= 1;
+      if (r.kind === 'accuse') assert.ok(crossed, `${familyId}: named, but the scale stops short of the line`);
+      else if (crossed) {
+        ties++;
+        assert.equal(r.kind, 'inconclusive_lean', `${familyId}: the scale crosses the line on a holds-up`);
+        assert.ok(lead < CONFIG.RATIO_RUNNERUP * next, `${familyId}: crossed and unnamed, but not a tie`);
+      }
+      // each fallacy is measured in its own world: scoring its tells alone gives the same reach
+      for (const f of fids) {
+        const own = new Set(data.tells[f].map((t) => t.qid)), only = (l) => l.filter((q) => own.has(q));
+        const alone = scoreChecklist(data, { familyId, affirmed: only(affirmed), denied: only(denied), seed: 1 });
+        assert.ok(Math.abs(reachOf(r.beliefs, f) - reachOf(alone.beliefs, f)) < 1e-6, `${f}: reach moved with its siblings`);
+      }
+    }
+  }
+  assert.ok(ties > 0, 'the tie case must be exercised');
+}
+ok('the scale agrees with every verdict, and crossing without a name only happens on a tie');
 
 console.log(`\n${passed} checks passed.`);

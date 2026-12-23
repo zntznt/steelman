@@ -562,6 +562,13 @@ export function scoreChecklist(data, { familyId, affirmed = [], denied = [], see
   return { kind: 'inconclusive_lean', leanFallacy: top.fid, beliefs: P, state };
 }
 
+// How far one fallacy got toward the naming line on a scoreChecklist result: 1 is the line. Each fallacy
+// was scored in its own {VALID, F} world, so its share of VALID is 1 - p, never the leader's.
+export const reachOf = (P, fid) => {
+  const p = P[fid] ?? 0;
+  return p / Math.max(CONFIG.EPS, 1 - p) / CONFIG.CHECKLIST_RATIO_VALID;
+};
+
 // Cue inverse-document-frequency: a cue listed by N families is worth 1/N. Generic words like
 // "if"/"either" that several families claim get heavily discounted so they stop stealing arguments
 // (panel finding M-1: such cues were false attractors). Cached per data object.
